@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-07T12:00:00.000Z",
+  "mods": [
+    {
+      "id": "ultra-movement",
+      "name": "Ultra Movement",
+      "author": "Ultralink44",
+      "authorId": "",
+      "authorAvatar": null,
+      "game": "Gorilla Tag",
+      "version": "1.4.0",
+      "summary": "Déplacements plus rapides, saut chargé et wall-run pour enchaîner les maps.",
+      "description": "Ultra Movement retravaille entièrement les déplacements de base.\n\nLe saut se charge quand tu maintiens la touche, ce qui permet de franchir des gaps normalement infranchissables. Le wall-run s'active automatiquement quand tu longes une paroi à bonne vitesse.\n\nCompatible avec les maps custom. Désactive les autres mods de mouvement pour éviter les conflits.",
+      "tags": ["Mouvement", "Gameplay"],
+      "emoji": "⚡",
+      "accent": "#7c5cff",
+      "cover": null,
+      "screenshots": [],
+      "file": {
+        "name": "UltraMovement-1.4.0.zip",
+        "size": 1835008,
+        "url": null
+      },
+      "install": [
+        "Installe BepInEx dans le dossier du jeu si ce n'est pas déjà fait.",
+        "Ouvre BepInEx/plugins et supprime l'ancienne version du mod.",
+        "Copie UltraMovement.dll dans le dossier plugins.",
+        "Lance le jeu : la version s'affiche dans le menu des mods."
+      ],
+      "changelog": [
+        { "version": "1.4.0", "date": "2026-12-01", "notes": "Wall-run plus stable, nouveau réglage de vitesse." },
+        { "version": "1.3.2", "date": "2026-11-12", "notes": "Correction du saut chargé en multijoueur." }
+      ],
+      "downloads": 412,
+      "createdAt": "2026-10-02T18:20:00.000Z",
+      "updatedAt": "2026-12-01T09:10:00.000Z",
+      "sample": true
+    },
+    {
+      "id": "neon-hud",
+      "name": "Neon HUD",
+      "author": "Ultralink44",
+      "authorId": "",
+      "authorAvatar": null,
+      "game": "Beat Saber",
+      "version": "2.1.0",
+      "summary": "Interface néon personnalisable : précision, combo, vitesse et batterie en temps réel.",
+      "description": "Neon HUD remplace l'interface par défaut par un HUD compact et lisible, pensé pour le jeu en expert+.\n\nToutes les couleurs sont configurables depuis un fichier JSON : précision, combo, vitesse des blocs, batterie du casque et fréquence d'images.\n\nLe HUD se cache automatiquement pendant les menus et les pauses.",
+      "tags": ["Interface", "Visuel"],
+      "emoji": "🟣",
+      "accent": "#2ee6d6",
+      "cover": null,
+      "screenshots": [],
+      "file": {
+        "name": "NeonHUD-2.1.0.zip",
+        "size": 942080,
+        "url": null
+      },
+      "install": [
+        "Installe BSIPA avec Mod Assistant.",
+        "Ouvre le dossier Plugins et copie NeonHUD.dll.",
+        "Lance le jeu, puis règle les couleurs dans UserData/NeonHUD.json.",
+        "Redémarre le jeu pour appliquer les changements."
+      ],
+      "changelog": [
+        { "version": "2.1.0", "date": "2026-11-24", "notes": "Ajout du compteur de batterie et du mode minimal." }
+      ],
+      "downloads": 268,
+      "createdAt": "2026-09-18T14:05:00.000Z",
+      "updatedAt": "2026-11-24T20:40:00.000Z",
+      "sample": true
+    },
+    {
+      "id": "zero-gravity-sandbox",
+      "name": "Zero Gravity Sandbox",
+      "author": "Ultralink44",
+      "authorId": "",
+      "authorAvatar": null,
+      "game": "Minecraft",
+      "version": "0.9.2",
+      "summary": "Un bac à sable sans gravité : construis, vole et lance des objets dans une map dédiée.",
+      "description": "Zero Gravity Sandbox ajoute une map et un mode de jeu où la gravité est désactivée.\n\nTu peux déplacer des blocs flottants, t'accrocher aux structures et propulser des entités. Le mod inclut une commande /gravity pour régler la gravité entre 0 et 100 %.\n\nFonctionne en solo et en LAN. Les serveurs doivent installer le mod des deux côtés.",
+      "tags": ["Sandbox", "Physique"],
+      "emoji": "🌌",
+      "accent": "#ff4d8d",
+      "cover": null,
+      "screenshots": [],
+      "file": {
+        "name": "ZeroGravity-0.9.2.jar",
+        "size": 2457600,
+        "url": null
+      },
+      "install": [
+        "Installe Fabric Loader pour la version indiquée.",
+        "Place le .jar dans le dossier mods de ton profil Minecraft.",
+        "Lance le jeu et crée un monde avec le preset « Zero Gravity ».",
+        "Utilise /gravity 0 pour désactiver complètement la gravité."
+      ],
+      "changelog": [
+        { "version": "0.9.2", "date": "2026-11-08", "notes": "Correction des collisions sur les blocs flottants." }
+      ],
+      "downloads": 97,
+      "createdAt": "2026-10-27T11:30:00.000Z",
+      "updatedAt": "2026-11-08T16:15:00.000Z",
+      "sample": true
+    }
+  ]
+}
