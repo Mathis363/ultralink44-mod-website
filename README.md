@@ -9,7 +9,7 @@ A small, curated shelf for **Ultralink44** mods, tools and community builds.
 - **Yours** is open to everyone: **one upload per day per account**
 - Built-in **admin panel**: edit footer links, remove anyone's release, ban accounts
 - Real sign-in and protected downloads → **Discord bot** (see [`docs/discord-bot.md`](docs/discord-bot.md))
-- Until the bot is online, the site runs in **local mode**: browsing, search, detail pages and test uploads inside the browser.
+- Until the bot is online, the site runs in **local mode**: browsing, search, detail pages, and uploads stored in this browser (the owner is signed in automatically).
 
 ```
 ultralink44-mod-website/
@@ -107,7 +107,7 @@ In local mode the upload log is stored in `localStorage` per browser. When the b
 
 ## 4. Admin panel
 
-Sign in as an admin (in local mode: **Test as admin**), open the user menu and choose **Admin panel**.
+Sign in as an admin, open the user menu and choose **Admin panel**. In local mode the owner listed in `ownerDiscordIds` is signed in automatically.
 
 From there an admin can:
 
@@ -161,7 +161,7 @@ As soon as `apiBase` is filled:
 
 | Before (local mode) | After (bot connected) |
 | --- | --- |
-| "Sign in" opens a test session | Discord OAuth2 redirect + server membership check |
+| The owner is signed in automatically | Discord OAuth2 redirect + server membership check |
 | Downloads are open (sample files) | Downloads reserved for verified members |
 | Uploads stored in the browser | Uploads sent to the bot, visible to everyone |
 

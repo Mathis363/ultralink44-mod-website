@@ -27,6 +27,9 @@ window.ULTRALINK_CONFIG = {
   // Fill these in when the bot is online.
   ownerDiscordIds: ["1363298175024234667"],
 
+  // Name shown for the owner in local mode (no bot connected).
+  ownerName: "ultralink44",
+
   // Discord roles allowed to publish to Mods & Tools, in addition to the IDs above.
   publisherRoleIds: [],
 

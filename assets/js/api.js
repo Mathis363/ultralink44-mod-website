@@ -38,6 +38,27 @@ window.API = (function () {
     } catch (err) { /* storage unavailable */ }
   }
 
+  // Local mode: the owner from ownerDiscordIds is signed in automatically.
+  // It is a browser-local preview — nothing is shared with other visitors.
+  function ownerSession() {
+    const ids = Array.isArray(CFG.ownerDiscordIds) ? CFG.ownerDiscordIds : [];
+    const id = String(ids[0] || "").trim();
+    if (!id) return null;
+    const name = CFG.ownerName || CFG.shortName || "Owner";
+    return {
+      id: id,
+      username: name,
+      globalName: name,
+      avatar: CFG.ownerAvatar || null,
+      roles: [],
+      isMember: true,
+      canPublish: true,
+      isOwner: true,
+      uploadsToday: 0,
+      demo: true
+    };
+  }
+
   function isConfigured() {
     return Boolean(BASE);
   }
@@ -93,7 +114,15 @@ window.API = (function () {
       }
     } catch (err) { /* invalid URL, ignore */ }
 
-    if (!BASE) return currentUser();
+    if (!BASE) {
+      // No bot configured: the owner is signed in automatically (also after a
+      // sign-out + reload), so Mods & Tools and the admin panel just work.
+      if (!demo) {
+        const owner = ownerSession();
+        if (owner) writeDemo(owner);
+      }
+      return currentUser();
+    }
 
     if (token) {
       try {
@@ -109,18 +138,19 @@ window.API = (function () {
 
   function login(returnUrl, role) {
     if (!BASE) {
-      // Local mode: clearly labelled test session.
-      // role: "admin" can post anywhere, "member" can only post to Yours.
-      const admin = role === "admin";
+      // Local mode: browser-only preview. The owner is signed in automatically;
+      // this creates the visitor session used after signing out.
+      // role "admin" stays accepted for older links but no longer exists.
       writeDemo({
-        id: admin ? "local-admin" : "local-member",
-        username: admin ? "Local admin" : "Local member",
-        globalName: admin ? "Local admin" : "Local member",
+        id: "local-member",
+        username: "Local member",
+        globalName: "Local member",
         avatar: null,
         roles: [],
         isMember: true,
-        canPublish: admin,
-        isOwner: admin,
+        canPublish: false,
+        isOwner: false,
+        uploadsToday: 0,
         demo: true
       });
       return true;

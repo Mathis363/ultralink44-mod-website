@@ -115,9 +115,14 @@
     }, 4200);
   }
 
+  function isOwnerId(id) {
+    const ids = Array.isArray(CFG.ownerDiscordIds) ? CFG.ownerDiscordIds.map(String) : [];
+    return Boolean(id) && ids.indexOf(String(id)) !== -1;
+  }
+
   function isAdmin() {
     if (!state.me) return false;
-    return Boolean(state.me.isOwner || state.me.canPublish);
+    return Boolean(state.me.isOwner || state.me.canPublish || state.me.admin || isOwnerId(state.me.id));
   }
 
   function isBannedUser() {
@@ -466,8 +471,8 @@
         '<div class="user-menu" id="userMenu" hidden>' +
           '<p class="user-menu-head">' + esc(name) + "<small>" +
             (isBannedUser() ? "Banned · uploads and downloads locked"
-              : me.demo ? "Local test session"
-              : (isAdmin() ? "Admin · can post anywhere" : "Member · one upload a day")) +
+              : isAdmin() ? (me.demo ? "Owner · local preview" : "Admin · can post anywhere")
+              : "Member · one upload a day") +
           "</small></p>" +
           '<button type="button" class="user-menu-item" data-open-publish>Upload a file</button>' +
           (isAdmin() ? '<button type="button" class="user-menu-item" data-open-admin>Admin panel</button>' : "") +
@@ -539,7 +544,7 @@
         '<div class="auth-card">' +
           '<span class="avatar avatar-lg">' + (me.avatar ? '<img src="' + esc(me.avatar) + '" alt="">' : esc(initials(me.globalName || me.username))) + "</span>" +
           "<div><strong>" + esc(me.globalName || me.username || "Account") + "</strong>" +
-          "<small>" + (me.demo ? "Local session" : "Discord") + "</small></div>" +
+          "<small>" + (me.demo ? "Local preview" : "Discord") + "</small></div>" +
         "</div>" +
         '<div class="auth-actions">' +
           '<button type="button" class="btn btn-ink" data-open-publish>Upload a file</button>' +
@@ -556,10 +561,9 @@
     } else {
       body.innerHTML =
         (reason ? '<p class="auth-reason">' + esc(reason) + "</p>" : "") +
-        '<p class="auth-fine">Bot offline. Local test mode.</p>' +
+        '<p class="auth-fine">No bot connected. Local preview.</p>' +
         '<div class="auth-actions">' +
           '<button type="button" class="btn btn-ink" id="localLoginMember">Continue as member</button>' +
-          '<button type="button" class="btn btn-outline" id="localLoginAdmin">Test as admin</button>' +
           (CFG.discordInvite ? '<button type="button" class="btn btn-outline" id="joinDiscord">Join the Discord</button>' : "") +
         "</div>";
     }
@@ -1243,14 +1247,6 @@
         renderUser();
         closeDialog($("#authDialog"));
         toast("Signed in. Local member.", "info");
-        return;
-      }
-      if (target.closest("#localLoginAdmin")) {
-        API.login(null, "admin");
-        state.me = API.user();
-        renderUser();
-        closeDialog($("#authDialog"));
-        toast("Signed in. Local admin.", "info");
         return;
       }
       if (target.closest("#discordLogin")) {
