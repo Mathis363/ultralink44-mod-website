@@ -10,7 +10,7 @@ window.ULTRALINK_CONFIG = {
   shortName: "ultralink44",
 
   // Discord server invite (leave empty until you have one).
-  discordInvite: "",
+  discordInvite: "https://discord.gg/wWSQhdyGrB",
 
   // ------------------------------------------------------------------
   // URL of the Discord bot (Cloudflare Worker, VPS, etc.).
@@ -25,7 +25,7 @@ window.ULTRALINK_CONFIG = {
 
   // Discord IDs allowed to publish to Mods & Tools (server owner included).
   // Fill these in when the bot is online.
-  ownerDiscordIds: [],
+  ownerDiscordIds: ["1363298175024234667"],
 
   // Discord roles allowed to publish to Mods & Tools, in addition to the IDs above.
   publisherRoleIds: [],
