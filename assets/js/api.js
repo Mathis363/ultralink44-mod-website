@@ -117,7 +117,8 @@ window.API = (function () {
     if (!BASE) {
       // No bot configured: the owner is signed in automatically (also after a
       // sign-out + reload), so Mods & Tools and the admin panel just work.
-      if (!demo) {
+      // "local-admin" was the old test session and is upgraded in place.
+      if (!demo || demo.id === "local-admin") {
         const owner = ownerSession();
         if (owner) writeDemo(owner);
       }
