@@ -1,155 +1,198 @@
 # 𝔘𝔩𝔱𝔯𝔞𝔩𝔦𝔫𝔨4̈́̿4̵̄́̚̚  mod website
 
-Le hub des mods d'**Ultralink44** : le créateur et le owner du serveur Discord publient les mods, la communauté les parcourt et les installe.
+A small, curated shelf for **Ultralink44** mods, tools and community builds.
 
-- Site 100 % statique (HTML / CSS / JS, aucun build) → **GitHub Pages**
-- Catalogue dans `data/mods.json`
-- Publication et téléchargements protégés → **bot Discord** (à brancher, voir [`docs/discord-bot.md`](docs/discord-bot.md))
-- Tant que le bot n'est pas en ligne, le site tourne en **mode local** : navigation, recherche, fiches, et même publication de test dans le navigateur.
+- 100% static site (HTML / CSS / JS, no build step) → **GitHub Pages**
+- Curated **Mods** & **Tools** shelves, plus a separate **Yours** community shelf
+- Catalog lives in `data/mods.json`
+- **Mods** and **Tools** are admin-only (creator + Discord server admins)
+- **Yours** is open to everyone: **one upload per day per account**
+- Built-in **admin panel**: edit footer links, remove anyone's release, ban accounts
+- Real sign-in and protected downloads → **Discord bot** (see [`docs/discord-bot.md`](docs/discord-bot.md))
+- Until the bot is online, the site runs in **local mode**: browsing, search, detail pages and test uploads inside the browser.
 
 ```
 ultralink44-mod-website/
-├── index.html               → le site
-├── 404.html                 → page d'erreur GitHub Pages
-├── data/mods.json           → catalogue public des mods
-├── mods/                    → fichiers .zip / .dll / .jar servis en statique
+├── index.html               → the site
+├── 404.html                 → GitHub Pages error page
+├── data/mods.json           → public catalog
+├── mods/                    → .zip / .dll / .jar files served statically
 ├── assets/
-│   ├── css/style.css        → design
+│   ├── css/style.css        → dark pink design
 │   └── js/
-│       ├── config.js        → LA config à modifier (Discord, URL du bot)
-│       ├── store.js         → stockage local (mode sans bot)
-│       ├── api.js           → appels au bot + repli local
-│       └── app.js           → rendu, recherche, publication, modales
-└── docs/discord-bot.md      → contrat d'API du futur bot
+│       ├── config.js        → THE config file (shelves, Discord, bot URL)
+│       ├── store.js         → local storage (no-bot mode + daily upload log)
+│       ├── api.js           → bot calls + local fallback
+│       └── app.js           → rendering, search, uploads, dialogs
+└── docs/discord-bot.md      → API contract for the future bot
 ```
 
 ---
 
-## 1. Tester en local
+## 1. Test locally
 
-`fetch` ne fonctionne pas en ouvrant `index.html` directement : il faut un petit serveur.
+`fetch` does not work when you open `index.html` directly: run a tiny server.
 
 ```bash
-# Python
 python -m http.server 8080
-
-# ou Node
+# or
 npx serve .
 ```
 
-Puis <http://localhost:8080>.
+Then open <http://localhost:8080>.
 
 ---
 
-## 2. Ajouter un mod à la main (sans bot)
+## 2. Add a release by hand (no bot)
 
-1. Copie ton fichier dans `mods/`, par exemple `mods/ultra-movement-1.4.0.zip`.
-2. Ouvre `data/mods.json` et ajoute une entrée dans `mods` :
+1. Copy your file into `mods/`, for example `mods/ultra-movement-1.4.0.zip`.
+2. Add an entry to `data/mods.json`:
 
 ```json
 {
   "id": "ultra-movement",
+  "category": "mods",
   "name": "Ultra Movement",
-  "author": "Ultralink44",
+  "author": "ultralink44",
   "game": "Gorilla Tag",
   "version": "1.4.0",
-  "summary": "Déplacements plus rapides et wall-run.",
-  "description": "Description complète…",
-  "tags": ["Mouvement", "Gameplay"],
+  "summary": "Faster movement and wall-runs.",
+  "description": "Full description…",
+  "tags": ["Movement", "Gameplay"],
   "emoji": "⚡",
-  "accent": "#7c5cff",
+  "accent": "#ff2d87",
   "file": { "name": "ultra-movement-1.4.0.zip", "size": 1835008, "url": "ultra-movement-1.4.0.zip" },
-  "install": ["Étape 1", "Étape 2"],
-  "changelog": [{ "version": "1.4.0", "notes": "Première version." }],
+  "install": ["Step 1", "Step 2"],
+  "changelog": [{ "version": "1.4.0", "notes": "First release." }],
   "downloads": 0,
   "createdAt": "2026-12-07T12:00:00.000Z",
   "updatedAt": "2026-12-07T12:00:00.000Z"
 }
 ```
 
-`file.url` peut être :
+`category` must be one of `mods`, `tools`, `yours`. Releases in `yours` are shown in their own section on the page, never mixed with the curated catalog.
 
-- un simple nom de fichier → il sera cherché dans `mods/` ;
-- un chemin relatif (`mods/…`, `files/…`) ;
-- une URL complète (`https://…`).
+`file.url` can be:
 
-3. Supprime les 3 mods d'exemple (ceux avec `"sample": true`) quand tu as tes propres mods.
+- a plain file name → looked up in `mods/`;
+- a relative path (`mods/…`, `files/…`);
+- a full URL (`https://…`).
 
-> Les fichiers de plus de 100 Mo ne passent pas sur GitHub. Pour de gros mods, utilise les *releases* GitHub ou le stockage de ton bot (R2, S3…).
+3. Delete the sample entries (the ones with `"sample": true`) once you have real releases.
+
+> GitHub caps files at 100 MB, and the site accepts uploads up to **800 MB** (including `.apk`). For bigger mods or APKs use GitHub *releases* or the bot storage (R2, S3…).
 
 ---
 
-## 3. Mettre le site sur GitHub Pages
+## 3. Upload permissions and the daily limit
 
-Le dépôt existe déjà : <https://github.com/Mathis363/ultralink44-mod-website>
+Configured in `assets/js/config.js`:
 
-Pour pousser une mise à jour :
+```js
+categories: [
+  { id: "mods",  label: "Mods",  adminOnly: true,  dailyLimit: 0, … },
+  { id: "tools", label: "Tools", adminOnly: true,  dailyLimit: 0, … },
+  { id: "yours", label: "Yours", adminOnly: false, dailyLimit: 1, … }
+]
+```
+
+- **Mods / Tools**: only owners (`ownerDiscordIds`) and publisher roles (`publisherRoleIds`) can post.
+- **Yours**: any signed-in member can post **one file per day**. The counter resets at local midnight.
+- Admins are exempt from the daily limit.
+- The interface enforces the rule, **but the bot must enforce it again** — a static site is not a security boundary.
+
+In local mode the upload log is stored in `localStorage` per browser. When the bot is connected, the bot should return `uploadsToday` in `/api/me`.
+
+---
+
+## 4. Admin panel
+
+Sign in as an admin (in local mode: **Test as admin**), open the user menu and choose **Admin panel**.
+
+From there an admin can:
+
+- **Edit the footer links** — add, rename, remove or reset them. A URL starting with `#` scrolls the page; the value `discord` opens the server invite. Links are saved in the browser in local mode.
+- **Remove any release** — including community uploads in Yours. With the bot connected this calls `DELETE /api/mods/:id`; in local mode static entries are hidden in this browser.
+- **Ban accounts** — by Discord ID or display name. Banned accounts can still browse, but uploads and downloads are locked. Unban from the same list.
+
+The ban list and footer links in local mode are demo-only: when the bot is online, mirror the bans server-side (see the admin routes in [`docs/discord-bot.md`](docs/discord-bot.md)) so they apply to every visitor.
+
+---
+
+## 5. Put the site on GitHub Pages
+
+The repository already exists: <https://github.com/Mathis363/ultralink44-mod-website>
+
+Push an update:
 
 ```bash
 git add .
-git commit -m "Mise à jour du catalogue"
+git commit -m "Update catalog"
 git push
 ```
 
-Activer Pages (une seule fois) :
+Enable Pages (once):
 
 **Settings → Pages → Build and deployment**
-- **Source** : `Deploy from a branch`
-- **Branch** : `main` · **Folder** : `/ (root)`
+- **Source**: `Deploy from a branch`
+- **Branch**: `main` · **Folder**: `/ (root)`
 - **Save**
 
-Le site sera en ligne sur <https://mathis363.github.io/ultralink44-mod-website/> après une minute.
+The site goes live at <https://mathis363.github.io/ultralink44-mod-website/> after about a minute.
 
 ---
 
-## 4. Brancher le bot Discord (plus tard)
+## 6. Connect the Discord bot (later)
 
-Tout se règle dans `assets/js/config.js` :
+Everything is set in `assets/js/config.js`:
 
 ```js
 window.ULTRALINK_CONFIG = {
-  discordInvite: "https://discord.gg/ton-invitation",
-  apiBase: "https://ultralink-bot.ton-compte.workers.dev", // URL du bot
-  ownerDiscordIds: ["TON_ID_DISCORD"],
-  publisherRoleIds: [],
+  discordInvite: "https://discord.gg/your-invite",
+  apiBase: "https://ultralink-bot.your-account.workers.dev",
+  ownerDiscordIds: ["YOUR_DISCORD_ID"],
+  publisherRoleIds: ["PUBLISHER_ROLE_ID"],
   requireDiscordForDownload: true,
-  ...
+  …
 };
 ```
 
-Dès que `apiBase` est rempli :
+As soon as `apiBase` is filled:
 
-| Avant (mode local) | Après (bot branché) |
+| Before (local mode) | After (bot connected) |
 | --- | --- |
-| « Connexion Discord » ouvre une session de test | Redirection OAuth2 Discord + vérification du serveur |
-| Téléchargements ouverts (mods d'exemple) | Téléchargement réservé aux membres vérifiés |
-| Publication stockée dans le navigateur | Publication envoyée au bot, visible par tout le monde |
+| "Sign in" opens a test session | Discord OAuth2 redirect + server membership check |
+| Downloads are open (sample files) | Downloads reserved for verified members |
+| Uploads stored in the browser | Uploads sent to the bot, visible to everyone |
 
-Le contrat complet (routes, JSON, OAuth, stockage) est dans [`docs/discord-bot.md`](docs/discord-bot.md).
+The full contract (routes, JSON, OAuth, storage) is in [`docs/discord-bot.md`](docs/discord-bot.md).
 
-> **Important** : un site statique ne peut pas garder un secret. Le `client_secret` Discord et le token du bot vivent **uniquement** côté bot/serveur, jamais dans `assets/js/`.
-
----
-
-## 5. Personnaliser
-
-- **Couleurs / polices / espacements** : variables en haut de `assets/css/style.css`.
-- **Nom, invitation Discord, IDs** : `assets/js/config.js` (le nom complet du site est aussi dans `<title>` d'`index.html` et `404.html`).
-- **Textes de la page d'accueil** : directement dans `index.html`.
-- **Icône** : le `favicon` en data-URI dans `<head>` (remplace-le par un vrai `favicon.svg` si tu préfères).
+> **Important**: a static site cannot keep a secret. The Discord `client_secret` and the bot token live **only** on the bot/server, never in `assets/js/`.
 
 ---
 
-## 6. Sécurité — à lire
+## 7. Customize
 
-- Le mode local **n'est pas** une authentification : il sert à tester l'interface.
-- Les fichiers placés dans `mods/` sont publics. Si un mod doit être réservé aux membres, c'est le bot qui doit servir le fichier après vérification (URL signée temporaire).
-- Ne mets jamais de token Discord/GitHub dans le dépôt.
-- Le site vérifie les permissions côté interface, mais **c'est le bot qui doit vérifier à nouveau** à chaque appel d'API.
+- **Colors / fonts / spacing**: variables at the top of `assets/css/style.css`.
+- **Site name, Discord invite, IDs, shelves, upload limit, default footer links**: `assets/js/config.js` (the full site name also appears in `<title>` of `index.html` and `404.html`).
+- **Footer links**: admins can edit them live from the Admin panel; `config.js` holds the defaults.
+- **Homepage copy**: directly in `index.html`.
+- **Icon**: the data-URI favicon in `<head>` (swap it for a real `favicon.svg` if you prefer).
 
 ---
 
-## 7. Crédits
+## 8. Security — read this
 
-Design et code : site statique sans dépendance, hébergé sur GitHub Pages.
-Nom : **𝔘𝔩𝔱𝔯𝔞𝔩𝔦𝔫𝔨4̈́̿4̵̄́̚̚  mod website**.
+- Local mode **is not** authentication; it only tests the interface.
+- Files placed in `mods/` are public. If a release must be member-only, the bot must serve the file after checking access (short-lived signed URL).
+- Never commit a Discord/GitHub token.
+- The site checks permissions in the interface, but **the bot must check them again** on every API call.
+- Daily upload limits must be enforced server-side by the bot, not only in the browser.
+- The admin ban list must be enforced server-side too: a browser-only ban is a demo.
+
+---
+
+## 9. Credits
+
+Design and code: dependency-free static site, hosted on GitHub Pages.
+Name: **𝔘𝔩𝔱𝔯𝔞𝔩𝔦𝔫𝔨4̈́̿4̵̄́̚̚  mod website**.

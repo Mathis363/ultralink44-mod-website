@@ -1,6 +1,6 @@
 /* ============================================================
-   API — dialogue avec le bot Discord (et repli en mode local)
-   Contrat complet : docs/discord-bot.md
+   API — talks to the Discord bot, with a local fallback
+   Full contract: docs/discord-bot.md
    ============================================================ */
 window.API = (function () {
   "use strict";
@@ -22,7 +22,7 @@ window.API = (function () {
     try {
       if (token) localStorage.setItem(TOKEN_KEY, token);
       else localStorage.removeItem(TOKEN_KEY);
-    } catch (err) { /* stockage indisponible */ }
+    } catch (err) { /* storage unavailable */ }
   }
   function readDemo() {
     try {
@@ -35,7 +35,7 @@ window.API = (function () {
     try {
       if (demo) localStorage.setItem(DEMO_KEY, JSON.stringify(demo));
       else localStorage.removeItem(DEMO_KEY);
-    } catch (err) { /* stockage indisponible */ }
+    } catch (err) { /* storage unavailable */ }
   }
 
   function isConfigured() {
@@ -51,7 +51,7 @@ window.API = (function () {
     return demo;
   }
 
-  /* ---------- requêtes ---------- */
+  /* ---------- requests ---------- */
 
   async function request(path, options) {
     const opts = Object.assign({ headers: {} }, options || {});
@@ -64,7 +64,7 @@ window.API = (function () {
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch (err) { data = null; }
     if (!res.ok) {
-      const msg = (data && (data.error || data.message)) || "Erreur " + res.status;
+      const msg = (data && (data.error || data.message)) || "Request failed (" + res.status + ")";
       const error = new Error(msg);
       error.status = res.status;
       throw error;
@@ -75,8 +75,8 @@ window.API = (function () {
   /* ---------- session ---------- */
 
   async function init() {
-    // Le bot renvoie l'utilisateur sur le site avec ?session=TOKEN
-    // (ou #session=TOKEN). On récupère le jeton puis on nettoie l'URL.
+    // The bot sends the user back with ?session=TOKEN (or #session=TOKEN).
+    // We store the token, then clean the URL.
     try {
       const url = new URL(window.location.href);
       const hash = new URLSearchParams(url.hash.replace(/^#/, ""));
@@ -91,7 +91,7 @@ window.API = (function () {
         url.hash = cleanHash ? "#" + cleanHash : "";
         window.history.replaceState({}, "", url.toString());
       }
-    } catch (err) { /* URL invalide, on ignore */ }
+    } catch (err) { /* invalid URL, ignore */ }
 
     if (!BASE) return currentUser();
 
@@ -107,18 +107,20 @@ window.API = (function () {
     return currentUser();
   }
 
-  function login(returnUrl) {
+  function login(returnUrl, role) {
     if (!BASE) {
-      // Mode local : session de test, clairement identifiée.
+      // Local mode: clearly labelled test session.
+      // role: "admin" can post anywhere, "member" can only post to Yours.
+      const admin = role === "admin";
       writeDemo({
-        id: "local",
-        username: "Mode local",
-        globalName: "Mode local",
+        id: admin ? "local-admin" : "local-member",
+        username: admin ? "Local admin" : "Local member",
+        globalName: admin ? "Local admin" : "Local member",
         avatar: null,
         roles: [],
         isMember: true,
-        canPublish: true,
-        isOwner: true,
+        canPublish: admin,
+        isOwner: admin,
         demo: true
       });
       return true;
@@ -139,7 +141,7 @@ window.API = (function () {
   async function listMods() {
     if (!BASE) {
       const res = await fetch(CFG.dataUrl || "data/mods.json", { cache: "no-cache" });
-      if (!res.ok) throw new Error("Catalogue introuvable (" + res.status + ")");
+      if (!res.ok) throw new Error("Catalog unavailable (" + res.status + ")");
       const data = await res.json();
       return Array.isArray(data) ? data : (data.mods || []);
     }

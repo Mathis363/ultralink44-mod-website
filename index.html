@@ -1,23 +1,23 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>𝔘𝔩𝔱𝔯𝔞𝔩𝔦𝔫𝔨4̈́̿4̵̄́̚̚  mod website</title>
-  <meta name="description" content="Le hub officiel des mods d'Ultralink44 : les mods du créateur et du owner du serveur Discord, à installer en quelques clics.">
-  <meta name="theme-color" content="#06060c">
+  <meta name="description" content="Mods, tools and community uploads by Ultralink44. Admin-picked releases, a tools shelf, and a separate community shelf.">
+  <meta name="theme-color" content="#060409">
   <meta property="og:title" content="𝔘𝔩𝔱𝔯𝔞𝔩𝔦𝔫𝔨4̈́̿4̵̄́̚̚  mod website">
-  <meta property="og:description" content="Les mods officiels d'Ultralink44. Publiés par le créateur et le owner du serveur Discord, installés par la communauté.">
+  <meta property="og:description" content="Admin-picked mods and tools, plus a separate Yours shelf for whatever you build. One upload a day.">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%232ee6d6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%2306060c'/%3E%3Cpath d='M20 18v18a12 12 0 0 0 24 0V18' fill='none' stroke='url(%23g)' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff8fbe'/%3E%3Cstop offset='1' stop-color='%23c20062'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23060409'/%3E%3Cpath d='M20 18v18a12 12 0 0 0 24 0V18' fill='none' stroke='url(%23g)' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-  <a class="skip" href="#mods">Aller aux mods</a>
+  <a class="skip" href="#catalog">Skip to catalog</a>
 
   <div class="bg" aria-hidden="true">
     <span class="bg-aurora a1"></span>
@@ -37,30 +37,31 @@
         </span>
       </a>
 
-      <nav class="nav-links" id="navLinks" aria-label="Navigation principale">
-        <a href="#mods">Mods</a>
-        <a href="#guide">Guide</a>
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="#catalog">Mods</a>
+        <a href="#catalog" data-category-jump="tools">Tools</a>
+        <a href="#yours">Yours</a>
         <a href="#" data-discord>Discord</a>
       </nav>
 
       <div class="nav-actions">
-        <button type="button" class="btn btn-primary btn-sm" id="publishBtn">Publier un mod</button>
+        <button type="button" class="btn btn-primary btn-sm" data-open-publish>Upload</button>
         <div class="user-area" id="userArea"></div>
       </div>
 
-      <button class="burger" id="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="navLinks">
+      <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
         <span></span><span></span>
       </button>
     </div>
   </header>
 
   <main id="top">
-    <!-- ============ HERO ============ -->
+    <!-- ===================== HERO ===================== -->
     <section class="hero">
       <div class="hero-copy">
         <p class="eyebrow reveal">
           <span class="dot"></span>
-          Hub officiel · créé par Ultralink44
+          Mods · Tools · Yours
         </p>
 
         <h1 class="hero-title reveal">
@@ -68,61 +69,53 @@
           <span class="hero-sub">mod website</span>
         </h1>
 
-        <p class="hero-lead reveal">
-          Les mods du créateur et du owner du serveur Discord, réunis au même endroit.
-          Tu choisis, tu télécharges, tu installes — la communauté s'occupe du reste.
-        </p>
-
         <div class="hero-actions reveal">
-          <a class="btn btn-primary" href="#mods">Explorer les mods</a>
-          <button type="button" class="btn btn-ghost" data-discord>Rejoindre le Discord</button>
+          <a class="btn btn-primary" href="#catalog">Browse the catalog</a>
+          <a class="btn btn-ghost" href="#yours">See Yours</a>
         </div>
-
-        <dl class="hero-stats reveal" aria-label="Statistiques">
-          <div><dt>Mods</dt><dd id="statMods">—</dd></div>
-          <div><dt>Téléchargements</dt><dd id="statDownloads">—</dd></div>
-          <div><dt>Auteurs</dt><dd id="statAuthors">—</dd></div>
-        </dl>
       </div>
 
       <div class="hero-showcase reveal">
         <div class="showcase-glow" aria-hidden="true"></div>
-        <article class="featured" id="featured" aria-live="polite">
+        <article class="featured" id="featured" tabindex="0" role="button" aria-label="Open the latest release" aria-live="polite">
           <div class="featured-loading">
             <span class="skeleton skeleton-cover"></span>
             <span class="skeleton skeleton-line"></span>
             <span class="skeleton skeleton-line short"></span>
           </div>
         </article>
-        <p class="showcase-note"><span class="pulse"></span> Dernier mod publié</p>
+        <p class="showcase-note"><span class="pulse"></span> Latest on the shelf</p>
       </div>
     </section>
 
-    <!-- ============ CATALOGUE ============ -->
-    <section class="catalog" id="mods">
+    <!-- ===================== CATALOG (CURATED) ===================== -->
+    <section class="catalog" id="catalog">
       <div class="section-head">
         <div>
-          <p class="eyebrow">Catalogue</p>
-          <h2>Tous les mods</h2>
-          <p class="section-sub" id="catalogCount">Chargement…</p>
+          <p class="eyebrow">Curated shelves</p>
+          <h2>Mods &amp; Tools</h2>
+          <p class="section-sub" id="catalogCount" aria-live="polite">Loading…</p>
         </div>
-        <button type="button" class="btn btn-ghost btn-sm" id="refreshBtn">Rafraîchir</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="refreshBtn">Refresh</button>
       </div>
+
+      <div class="tabs" id="categoryTabs" role="group" aria-label="Filter by category"></div>
+      <p class="tab-blurb" id="catBlurb"></p>
 
       <div class="toolbar">
         <label class="search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-          <input type="search" id="searchInput" placeholder="Rechercher un mod, un tag, un jeu…" autocomplete="off" aria-label="Rechercher un mod">
+          <input type="search" id="searchInput" placeholder="Search a mod, a tool, a tag…" autocomplete="off" aria-label="Search the catalog">
         </label>
 
-        <div class="game-filters" id="gameFilters" role="group" aria-label="Filtrer par jeu"></div>
+        <div class="game-filters" id="gameFilters" role="group" aria-label="Filter by game"></div>
 
         <label class="sort">
-          <span>Trier</span>
-          <select id="sortSelect" aria-label="Trier les mods">
-            <option value="recent">Plus récents</option>
-            <option value="downloads">Plus téléchargés</option>
-            <option value="name">Nom (A → Z)</option>
+          <span>Sort</span>
+          <select id="sortSelect" aria-label="Sort releases">
+            <option value="recent">Newest</option>
+            <option value="downloads">Most downloaded</option>
+            <option value="name">Name (A → Z)</option>
           </select>
         </label>
       </div>
@@ -131,51 +124,40 @@
 
       <div class="state" id="emptyState" hidden>
         <span class="state-icon">🛰️</span>
-        <h3 id="emptyTitle">Aucun mod trouvé</h3>
-        <p id="emptyText">Essaie un autre mot-clé, ou change de filtre.</p>
-        <button type="button" class="btn btn-ghost btn-sm" id="resetFilters">Réinitialiser les filtres</button>
+        <h3 id="emptyTitle">Nothing on this shelf</h3>
+        <p id="emptyText">Try another keyword, another shelf, or reset the filters.</p>
+        <button type="button" class="btn btn-ghost btn-sm" id="resetFilters">Reset filters</button>
       </div>
     </section>
 
-    <!-- ============ GUIDE ============ -->
-    <section class="guide" id="guide">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">Installation</p>
-          <h2>Trois étapes, pas plus</h2>
+    <!-- ===================== YOURS (SEPARATE SHELF) ===================== -->
+    <section class="yours-shelf" id="yours">
+      <div class="yours-shell">
+        <div class="yours-head">
+          <div>
+            <p class="eyebrow"><span class="dot"></span> Community shelf</p>
+            <h2>Yours</h2>
+            <p class="section-sub" id="yoursCount" aria-live="polite">Loading…</p>
+            <p class="yours-notes">Separate from the curated shelves · anyone can post · one upload a day · admins can remove anything</p>
+          </div>
+          <button type="button" class="btn btn-primary" data-open-publish="yours">Upload your build</button>
         </div>
-      </div>
 
-      <ol class="steps">
-        <li class="step">
-          <span class="step-num">01</span>
-          <h3>Connecte-toi sur Discord</h3>
-          <p>Le bot du serveur vérifie que tu es bien membre. Une fois validé, ton compte est reconnu sur le site.</p>
-        </li>
-        <li class="step">
-          <span class="step-num">02</span>
-          <h3>Choisis ton mod</h3>
-          <p>Filtre par jeu ou par tag, ouvre la fiche et lis les étapes d'installation avant de télécharger.</p>
-        </li>
-        <li class="step">
-          <span class="step-num">03</span>
-          <h3>Installe et lance</h3>
-          <p>Télécharge l'archive, place les fichiers au bon endroit, relance le jeu. C'est prêt.</p>
-        </li>
-      </ol>
+        <div class="grid yours-grid" id="yoursGrid" aria-busy="true"></div>
+      </div>
     </section>
 
-    <!-- ============ CTA ============ -->
+    <!-- ===================== CTA ===================== -->
     <section class="cta">
       <div class="cta-inner">
         <div>
-          <p class="eyebrow">Communauté</p>
-          <h2>Les nouveautés arrivent d'abord sur le Discord.</h2>
-          <p class="section-sub">Annonces, mises à jour, tests avant tout le monde et support d'installation.</p>
+          <p class="eyebrow">Community</p>
+          <h2>New drops land on Discord first.</h2>
+          <p class="section-sub">Announcements, updates, early tests and install help — all in the server.</p>
         </div>
         <div class="cta-actions">
-          <button type="button" class="btn btn-primary" data-discord>Rejoindre le serveur</button>
-          <button type="button" class="btn btn-ghost" id="ctaPublish">Publier un mod</button>
+          <button type="button" class="btn btn-primary" data-discord>Join the server</button>
+          <button type="button" class="btn btn-ghost" data-open-publish>Upload a file</button>
         </div>
       </div>
     </section>
@@ -190,42 +172,38 @@
           <span>mod website</span>
         </div>
       </div>
-      <nav class="footer-links" aria-label="Liens de pied de page">
-        <a href="#mods">Mods</a>
-        <a href="#guide">Guide</a>
-        <a href="#" data-discord>Discord</a>
-        <a href="https://github.com/Mathis363/ultralink44-mod-website" target="_blank" rel="noopener">GitHub</a>
-      </nav>
-      <p class="footer-note">Site statique hébergé sur GitHub Pages · <span id="year">2026</span></p>
+      <nav class="footer-links" id="footerLinks" aria-label="Footer"></nav>
+      <p class="footer-note">Static site hosted on GitHub Pages · <span id="year">2026</span> Ultralink44</p>
     </div>
   </footer>
 
-  <!-- ============ DIALOGS ============ -->
+  <!-- ===================== DIALOGS ===================== -->
   <dialog class="modal modal-mod" id="modDialog" aria-labelledby="modDialogTitle">
-    <button type="button" class="modal-close" data-close aria-label="Fermer">
+    <button type="button" class="modal-close" data-close aria-label="Close">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
     <div id="modDialogBody"></div>
   </dialog>
 
   <dialog class="modal modal-publish" id="publishDialog" aria-labelledby="publishTitle">
-    <button type="button" class="modal-close" data-close aria-label="Fermer">
+    <button type="button" class="modal-close" data-close aria-label="Close">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
+
     <header class="modal-head">
-      <p class="eyebrow">Nouveau mod</p>
-      <h2 id="publishTitle">Publier un mod</h2>
-      <p class="modal-sub">Réservé au créateur et au owner du serveur Discord.</p>
+      <p class="eyebrow">New upload</p>
+      <h2 id="publishTitle">Drop something on the shelf</h2>
+      <p class="modal-sub" id="publishSub">Add a file, a short pitch, and pick a shelf.</p>
     </header>
 
     <form id="publishForm" class="form" autocomplete="off" novalidate>
       <div class="form-row">
         <label class="field">
-          <span>Nom du mod *</span>
+          <span>Name *</span>
           <input type="text" name="name" maxlength="60" required placeholder="Ultra Movement">
         </label>
         <label class="field">
-          <span>Jeu *</span>
+          <span>Game / app *</span>
           <input type="text" name="game" maxlength="40" required placeholder="Gorilla Tag" list="gameList">
           <datalist id="gameList"></datalist>
         </label>
@@ -237,70 +215,126 @@
           <input type="text" name="version" maxlength="20" required placeholder="1.0.0">
         </label>
         <label class="field">
+          <span>Category *</span>
+          <select name="category" id="categorySelect" required>
+            <option value="mods">Mods</option>
+            <option value="tools">Tools</option>
+            <option value="yours">Yours</option>
+          </select>
+        </label>
+        <label class="field field-emoji">
           <span>Emoji</span>
           <input type="text" name="emoji" maxlength="4" placeholder="⚡">
         </label>
-        <label class="field">
-          <span>Couleur</span>
-          <input type="color" name="accent" value="#7c5cff">
-        </label>
       </div>
 
+      <p class="field-hint" id="categoryHint"></p>
+
       <label class="field">
-        <span>Résumé * <small>(140 caractères max)</small></span>
-        <input type="text" name="summary" maxlength="140" required placeholder="Ce que fait le mod en une phrase.">
+        <span>Short pitch * <small>(140 characters)</small></span>
+        <input type="text" name="summary" maxlength="140" required placeholder="What it does, in one line.">
       </label>
 
       <label class="field">
         <span>Description</span>
-        <textarea name="description" rows="4" maxlength="4000" placeholder="Détails, commandes, prérequis, compatibilité…"></textarea>
+        <textarea name="description" rows="4" maxlength="4000" placeholder="Details, commands, requirements, compatibility…"></textarea>
       </label>
 
       <div class="form-row">
         <label class="field">
-          <span>Tags <small>(séparés par des virgules)</small></span>
-          <input type="text" name="tags" placeholder="Mouvement, Gameplay">
+          <span>Tags <small>(comma separated)</small></span>
+          <input type="text" name="tags" placeholder="Movement, Gameplay">
         </label>
         <label class="field">
-          <span>Lien des captures <small>(une URL par ligne)</small></span>
+          <span>Screenshot URLs <small>(one per line)</small></span>
           <input type="text" name="screenshots" placeholder="https://…">
         </label>
       </div>
 
       <label class="field">
-        <span>Étapes d'installation <small>(une par ligne)</small></span>
-        <textarea name="install" rows="3" placeholder="Ouvre le dossier du jeu&#10;Copie le fichier .dll dans BepInEx/plugins&#10;Lance le jeu"></textarea>
+        <span>Install notes <small>(one step per line)</small></span>
+        <textarea name="install" rows="3" placeholder="Drop the .dll in BepInEx/plugins&#10;Launch the game"></textarea>
       </label>
 
       <label class="field">
-        <span>Fichier du mod *</span>
+        <span>File *</span>
         <span class="drop" id="dropZone">
-          <input type="file" name="file" id="fileInput" required>
+          <input type="file" name="file" id="fileInput" required
+                 accept=".zip,.dll,.pak,.jar,.apk,.exe,.7z,.rar,.unitypackage,.bundle,application/zip,application/vnd.android.package-archive">
           <span class="drop-inner">
-            <strong id="dropLabel">Glisse ton fichier ici ou clique pour choisir</strong>
-            <small id="dropHint">.zip, .dll, .pak, .jar… — 200 Mo max</small>
+            <strong id="dropLabel">Drop your file here or click to browse</strong>
+            <small id="dropHint">.zip, .dll, .pak, .jar, .apk — 800 MB max</small>
           </span>
         </span>
       </label>
 
+      <p class="limit-note" id="limitNotice" hidden></p>
       <p class="form-error" id="formError" role="alert" hidden></p>
 
       <div class="form-actions">
-        <button type="button" class="btn btn-ghost" data-close>Annuler</button>
-        <button type="submit" class="btn btn-primary" id="submitMod">Publier le mod</button>
+        <button type="button" class="btn btn-ghost" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary" id="submitMod">Publish</button>
       </div>
       <p class="form-note" id="formNote"></p>
     </form>
   </dialog>
 
+  <!-- ===================== ADMIN ===================== -->
+  <dialog class="modal modal-admin" id="adminDialog" aria-labelledby="adminTitle">
+    <button type="button" class="modal-close" data-close aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+
+    <header class="modal-head">
+      <p class="eyebrow">Admin</p>
+      <h2 id="adminTitle">Site control</h2>
+      <p class="modal-sub">Edit footer links, remove releases, and ban accounts.</p>
+    </header>
+
+    <div class="admin-body">
+      <section class="admin-section">
+        <div class="admin-section-head">
+          <h3>Footer links</h3>
+          <button type="button" class="btn btn-ghost btn-sm" id="addFooterLink">Add link</button>
+        </div>
+        <div class="admin-rows" id="footerLinkRows"></div>
+        <div class="admin-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="saveFooterLinks">Save links</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="resetFooterLinks">Reset to default</button>
+        </div>
+        <p class="admin-note" id="footerLinkNote">URL starting with # scrolls the page. Use <code>discord</code> for the server invite.</p>
+      </section>
+
+      <section class="admin-section">
+        <div class="admin-section-head">
+          <h3>Releases</h3>
+        </div>
+        <div class="admin-list" id="adminModList"></div>
+      </section>
+
+      <section class="admin-section">
+        <div class="admin-section-head">
+          <h3>Banned accounts</h3>
+        </div>
+        <form class="ban-form" id="banForm">
+          <input type="text" id="banId" placeholder="Discord ID" aria-label="Discord ID to ban">
+          <input type="text" id="banName" placeholder="Display name (optional)" aria-label="Display name to ban">
+          <button type="submit" class="btn btn-primary btn-sm">Ban</button>
+        </form>
+        <div class="admin-list" id="banList"></div>
+        <p class="admin-note">Banned accounts keep browsing, but cannot upload or download. The bot must enforce the same list server-side.</p>
+      </section>
+    </div>
+  </dialog>
+
   <dialog class="modal modal-auth" id="authDialog" aria-labelledby="authTitle">
-    <button type="button" class="modal-close" data-close aria-label="Fermer">
+    <button type="button" class="modal-close" data-close aria-label="Close">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
     <div class="modal-head">
-      <p class="eyebrow">Accès</p>
-      <h2 id="authTitle">Connexion Discord</h2>
-      <p class="modal-sub">Le téléchargement et la publication passent par le bot du serveur.</p>
+      <p class="eyebrow">Access</p>
+      <h2 id="authTitle">Sign in</h2>
+      <p class="modal-sub">Uploads and downloads are tied to the Discord server.</p>
     </div>
     <div id="authBody"></div>
   </dialog>

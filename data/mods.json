@@ -1,20 +1,21 @@
 {
-  "version": 1,
+  "version": 2,
   "updatedAt": "2026-12-07T12:00:00.000Z",
   "mods": [
     {
       "id": "ultra-movement",
+      "category": "mods",
       "name": "Ultra Movement",
-      "author": "Ultralink44",
+      "author": "ultralink44",
       "authorId": "",
       "authorAvatar": null,
       "game": "Gorilla Tag",
       "version": "1.4.0",
-      "summary": "Déplacements plus rapides, saut chargé et wall-run pour enchaîner les maps.",
-      "description": "Ultra Movement retravaille entièrement les déplacements de base.\n\nLe saut se charge quand tu maintiens la touche, ce qui permet de franchir des gaps normalement infranchissables. Le wall-run s'active automatiquement quand tu longes une paroi à bonne vitesse.\n\nCompatible avec les maps custom. Désactive les autres mods de mouvement pour éviter les conflits.",
-      "tags": ["Mouvement", "Gameplay"],
+      "summary": "Faster movement, charged jumps and wall-runs for chaining maps.",
+      "description": "Ultra Movement rebuilds the base movement from scratch.\n\nHold the jump key to charge a jump and clear gaps that are normally impossible. Wall-run kicks in automatically when you hug a wall at speed.\n\nWorks with custom maps. Turn off other movement mods to avoid conflicts.",
+      "tags": ["Movement", "Gameplay"],
       "emoji": "⚡",
-      "accent": "#7c5cff",
+      "accent": "#ff2d87",
       "cover": null,
       "screenshots": [],
       "file": {
@@ -23,14 +24,14 @@
         "url": null
       },
       "install": [
-        "Installe BepInEx dans le dossier du jeu si ce n'est pas déjà fait.",
-        "Ouvre BepInEx/plugins et supprime l'ancienne version du mod.",
-        "Copie UltraMovement.dll dans le dossier plugins.",
-        "Lance le jeu : la version s'affiche dans le menu des mods."
+        "Install BepInEx in the game folder if it is not there already.",
+        "Open BepInEx/plugins and remove the old version of the mod.",
+        "Copy UltraMovement.dll into the plugins folder.",
+        "Launch the game — the version shows up in the mod menu."
       ],
       "changelog": [
-        { "version": "1.4.0", "date": "2026-12-01", "notes": "Wall-run plus stable, nouveau réglage de vitesse." },
-        { "version": "1.3.2", "date": "2026-11-12", "notes": "Correction du saut chargé en multijoueur." }
+        { "version": "1.4.0", "date": "2026-12-01", "notes": "More stable wall-runs and a new speed setting." },
+        { "version": "1.3.2", "date": "2026-11-12", "notes": "Fixed charged jump in multiplayer." }
       ],
       "downloads": 412,
       "createdAt": "2026-10-02T18:20:00.000Z",
@@ -39,17 +40,18 @@
     },
     {
       "id": "neon-hud",
+      "category": "mods",
       "name": "Neon HUD",
-      "author": "Ultralink44",
+      "author": "ultralink44",
       "authorId": "",
       "authorAvatar": null,
       "game": "Beat Saber",
       "version": "2.1.0",
-      "summary": "Interface néon personnalisable : précision, combo, vitesse et batterie en temps réel.",
-      "description": "Neon HUD remplace l'interface par défaut par un HUD compact et lisible, pensé pour le jeu en expert+.\n\nToutes les couleurs sont configurables depuis un fichier JSON : précision, combo, vitesse des blocs, batterie du casque et fréquence d'images.\n\nLe HUD se cache automatiquement pendant les menus et les pauses.",
-      "tags": ["Interface", "Visuel"],
+      "summary": "A customizable neon interface: accuracy, combo, speed and headset battery, live.",
+      "description": "Neon HUD replaces the default interface with a compact, readable HUD built for expert+ play.\n\nEvery colour is configurable from a JSON file: accuracy, combo, block speed, headset battery and frame rate.\n\nThe HUD hides itself automatically in menus and pause screens.",
+      "tags": ["Interface", "Visual"],
       "emoji": "🟣",
-      "accent": "#2ee6d6",
+      "accent": "#a37bff",
       "cover": null,
       "screenshots": [],
       "file": {
@@ -58,13 +60,13 @@
         "url": null
       },
       "install": [
-        "Installe BSIPA avec Mod Assistant.",
-        "Ouvre le dossier Plugins et copie NeonHUD.dll.",
-        "Lance le jeu, puis règle les couleurs dans UserData/NeonHUD.json.",
-        "Redémarre le jeu pour appliquer les changements."
+        "Install BSIPA with Mod Assistant.",
+        "Open the Plugins folder and copy NeonHUD.dll into it.",
+        "Launch the game, then set your colours in UserData/NeonHUD.json.",
+        "Restart the game to apply the changes."
       ],
       "changelog": [
-        { "version": "2.1.0", "date": "2026-11-24", "notes": "Ajout du compteur de batterie et du mode minimal." }
+        { "version": "2.1.0", "date": "2026-11-24", "notes": "Added a battery meter and a minimal mode." }
       ],
       "downloads": 268,
       "createdAt": "2026-09-18T14:05:00.000Z",
@@ -73,17 +75,18 @@
     },
     {
       "id": "zero-gravity-sandbox",
+      "category": "mods",
       "name": "Zero Gravity Sandbox",
-      "author": "Ultralink44",
+      "author": "ultralink44",
       "authorId": "",
       "authorAvatar": null,
       "game": "Minecraft",
       "version": "0.9.2",
-      "summary": "Un bac à sable sans gravité : construis, vole et lance des objets dans une map dédiée.",
-      "description": "Zero Gravity Sandbox ajoute une map et un mode de jeu où la gravité est désactivée.\n\nTu peux déplacer des blocs flottants, t'accrocher aux structures et propulser des entités. Le mod inclut une commande /gravity pour régler la gravité entre 0 et 100 %.\n\nFonctionne en solo et en LAN. Les serveurs doivent installer le mod des deux côtés.",
-      "tags": ["Sandbox", "Physique"],
+      "summary": "A gravity-free sandbox: build, fly and launch objects in a dedicated map.",
+      "description": "Zero Gravity Sandbox adds a map and a game mode where gravity is switched off.\n\nMove floating blocks, latch onto structures and propel entities around. The mod ships with a /gravity command so you can set gravity anywhere between 0 and 100%.\n\nWorks in single player and LAN. Servers need the mod installed on both sides.",
+      "tags": ["Sandbox", "Physics"],
       "emoji": "🌌",
-      "accent": "#ff4d8d",
+      "accent": "#ff5c9e",
       "cover": null,
       "screenshots": [],
       "file": {
@@ -92,17 +95,122 @@
         "url": null
       },
       "install": [
-        "Installe Fabric Loader pour la version indiquée.",
-        "Place le .jar dans le dossier mods de ton profil Minecraft.",
-        "Lance le jeu et crée un monde avec le preset « Zero Gravity ».",
-        "Utilise /gravity 0 pour désactiver complètement la gravité."
+        "Install Fabric Loader for the listed game version.",
+        "Drop the .jar into the mods folder of your Minecraft profile.",
+        "Launch the game and create a world with the “Zero Gravity” preset.",
+        "Use /gravity 0 to turn gravity off completely."
       ],
       "changelog": [
-        { "version": "0.9.2", "date": "2026-11-08", "notes": "Correction des collisions sur les blocs flottants." }
+        { "version": "0.9.2", "date": "2026-11-08", "notes": "Fixed collisions on floating blocks." }
       ],
       "downloads": 97,
       "createdAt": "2026-10-27T11:30:00.000Z",
       "updatedAt": "2026-11-08T16:15:00.000Z",
+      "sample": true
+    },
+    {
+      "id": "modpack-doctor",
+      "category": "tools",
+      "name": "Modpack Doctor",
+      "author": "ultralink44",
+      "authorId": "",
+      "authorAvatar": null,
+      "game": "Modding",
+      "version": "1.0.3",
+      "summary": "Scans a modpack for duplicate mods, wrong loaders and missing dependencies.",
+      "description": "Modpack Doctor reads a folder and tells you what will break before you launch.\n\nIt flags duplicate mods, mods built for the wrong loader, missing dependencies and files that are obviously the wrong game version.\n\nThe report can be exported as a text file to paste into a support thread.",
+      "tags": ["Utility", "Diagnostics"],
+      "emoji": "🩺",
+      "accent": "#a37bff",
+      "cover": null,
+      "screenshots": [],
+      "file": {
+        "name": "ModpackDoctor-1.0.3.zip",
+        "size": 524288,
+        "url": null
+      },
+      "install": [
+        "Unzip the folder anywhere.",
+        "Run ModpackDoctor.exe (Windows) or the binary for your OS.",
+        "Point it at your instance or mods folder.",
+        "Read the report and fix the red lines first."
+      ],
+      "changelog": [
+        { "version": "1.0.3", "date": "2026-11-30", "notes": "Added Fabric and NeoForge detection." }
+      ],
+      "downloads": 331,
+      "createdAt": "2026-08-11T09:00:00.000Z",
+      "updatedAt": "2026-11-30T15:45:00.000Z",
+      "sample": true
+    },
+    {
+      "id": "clip-catcher",
+      "category": "tools",
+      "name": "Clip Catcher",
+      "author": "ultralink44",
+      "authorId": "",
+      "authorAvatar": null,
+      "game": "Any game",
+      "version": "0.6.1",
+      "summary": "A tiny hotkey recorder that keeps the last 30 seconds of gameplay.",
+      "description": "Clip Catcher runs quietly in the background and keeps a rolling buffer of your screen.\n\nPress the hotkey and the last 30 seconds are saved as an MP4. No overlays, no watermark, no account.\n\nYou can change the buffer length and the save folder from the tray icon.",
+      "tags": ["Recording", "Utility"],
+      "emoji": "🎬",
+      "accent": "#ff8ab8",
+      "cover": null,
+      "screenshots": [],
+      "file": {
+        "name": "ClipCatcher-0.6.1.zip",
+        "size": 12000000,
+        "url": null
+      },
+      "install": [
+        "Unzip the archive.",
+        "Run ClipCatcher.exe and allow screen capture.",
+        "Set your hotkey in the tray menu.",
+        "Play — press the hotkey to save the last 30 seconds."
+      ],
+      "changelog": [
+        { "version": "0.6.1", "date": "2026-11-19", "notes": "Lower CPU usage while idle." }
+      ],
+      "downloads": 188,
+      "createdAt": "2026-09-30T17:10:00.000Z",
+      "updatedAt": "2026-11-19T12:00:00.000Z",
+      "sample": true
+    },
+    {
+      "id": "cozy-grass-pack",
+      "category": "yours",
+      "name": "Cozy Grass Pack",
+      "author": "mossy",
+      "authorId": "",
+      "authorAvatar": null,
+      "game": "Minecraft",
+      "version": "1.0.0",
+      "summary": "A soft 16×16 grass and flower pack for slow evenings.",
+      "description": "My first texture pack. Grass is a little warmer, flowers are a little rounder, and the sky at dawn is pink.\n\nIt only changes blocks and plants, so it works with shaders.",
+      "tags": ["Textures", "Cozy"],
+      "emoji": "🌸",
+      "accent": "#b6e63f",
+      "cover": null,
+      "screenshots": [],
+      "file": {
+        "name": "CozyGrass-1.0.0.zip",
+        "size": 716800,
+        "url": null
+      },
+      "install": [
+        "Open your resourcepacks folder.",
+        "Drop the .zip inside it.",
+        "Enable the pack in-game.",
+        "Enjoy the pink sky."
+      ],
+      "changelog": [
+        { "version": "1.0.0", "date": "2026-12-04", "notes": "First release." }
+      ],
+      "downloads": 54,
+      "createdAt": "2026-12-04T19:22:00.000Z",
+      "updatedAt": "2026-12-04T19:22:00.000Z",
       "sample": true
     }
   ]
