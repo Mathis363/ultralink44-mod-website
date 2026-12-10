@@ -5,24 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>𝔘𝔩𝔱𝔯𝔞𝔩𝔦𝔫𝔨4̈́̿4̵̄́̚̚  mod website</title>
   <meta name="description" content="Mods, tools and community uploads by Ultralink44. Admin-picked releases, a tools shelf, and a separate community shelf.">
-  <meta name="theme-color" content="#060409">
+  <meta name="theme-color" content="#0b070a">
   <meta property="og:title" content="𝔘𝔩𝔱𝔯𝔞𝔩𝔦𝔫𝔨4̈́̿4̵̄́̚̚  mod website">
   <meta property="og:description" content="Admin-picked mods and tools, plus a separate Yours shelf for whatever you build. One upload a day.">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff8fbe'/%3E%3Cstop offset='1' stop-color='%23c20062'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23060409'/%3E%3Cpath d='M20 18v18a12 12 0 0 0 24 0V18' fill='none' stroke='url(%23g)' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff6aa8'/%3E%3Cstop offset='1' stop-color='%23a3004f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b070a'/%3E%3Cpath d='M20 18v18a12 12 0 0 0 24 0V18' fill='none' stroke='url(%23g)' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
   <a class="skip" href="#catalog">Skip to catalog</a>
 
   <div class="bg" aria-hidden="true">
-    <span class="bg-aurora a1"></span>
-    <span class="bg-aurora a2"></span>
-    <span class="bg-aurora a3"></span>
     <span class="bg-grid"></span>
     <span class="bg-noise"></span>
   </div>
@@ -59,11 +56,6 @@
     <!-- ===================== HERO ===================== -->
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow reveal">
-          <span class="dot"></span>
-          Mods · Tools · Yours
-        </p>
-
         <h1 class="hero-title reveal">
           <span class="hero-name">𝔘𝔩𝔱𝔯𝔞𝔩𝔦𝔫𝔨4̈́̿4̵̄́̚̚</span>
           <span class="hero-sub">mod website</span>
@@ -76,7 +68,6 @@
       </div>
 
       <div class="hero-showcase reveal">
-        <div class="showcase-glow" aria-hidden="true"></div>
         <article class="featured" id="featured" tabindex="0" role="button" aria-label="Open the latest release" aria-live="polite">
           <div class="featured-loading">
             <span class="skeleton skeleton-cover"></span>
@@ -84,7 +75,6 @@
             <span class="skeleton skeleton-line short"></span>
           </div>
         </article>
-        <p class="showcase-note"><span class="pulse"></span> Latest on the shelf</p>
       </div>
     </section>
 
@@ -92,7 +82,7 @@
     <section class="catalog" id="catalog">
       <div class="section-head">
         <div>
-          <p class="eyebrow">Curated shelves</p>
+          <p class="eyebrow">01 / Curated</p>
           <h2>Mods &amp; Tools</h2>
           <p class="section-sub" id="catalogCount" aria-live="polite">Loading…</p>
         </div>
@@ -100,7 +90,6 @@
       </div>
 
       <div class="tabs" id="categoryTabs" role="group" aria-label="Filter by category"></div>
-      <p class="tab-blurb" id="catBlurb"></p>
 
       <div class="toolbar">
         <label class="search">
@@ -123,7 +112,7 @@
       <div class="grid" id="grid" aria-busy="true"></div>
 
       <div class="state" id="emptyState" hidden>
-        <span class="state-icon">🛰️</span>
+        <span class="state-icon" aria-hidden="true">∅</span>
         <h3 id="emptyTitle">Nothing on this shelf</h3>
         <p id="emptyText">Try another keyword, another shelf, or reset the filters.</p>
         <button type="button" class="btn btn-ghost btn-sm" id="resetFilters">Reset filters</button>
@@ -135,10 +124,9 @@
       <div class="yours-shell">
         <div class="yours-head">
           <div>
-            <p class="eyebrow"><span class="dot"></span> Community shelf</p>
+            <p class="eyebrow"><span class="dot"></span> 02 / Community</p>
             <h2>Yours</h2>
             <p class="section-sub" id="yoursCount" aria-live="polite">Loading…</p>
-            <p class="yours-notes">Separate from the curated shelves · anyone can post · one upload a day · admins can remove anything</p>
           </div>
           <button type="button" class="btn btn-primary" data-open-publish="yours">Upload your build</button>
         </div>
@@ -152,8 +140,7 @@
       <div class="cta-inner">
         <div>
           <p class="eyebrow">Community</p>
-          <h2>New drops land on Discord first.</h2>
-          <p class="section-sub">Announcements, updates, early tests and install help — all in the server.</p>
+          <h2>Drops land on Discord first.</h2>
         </div>
         <div class="cta-actions">
           <button type="button" class="btn btn-primary" data-discord>Join the server</button>
@@ -173,7 +160,6 @@
         </div>
       </div>
       <nav class="footer-links" id="footerLinks" aria-label="Footer"></nav>
-      <p class="footer-note">Static site hosted on GitHub Pages · <span id="year">2026</span> Ultralink44</p>
     </div>
   </footer>
 
@@ -193,7 +179,6 @@
     <header class="modal-head">
       <p class="eyebrow">New upload</p>
       <h2 id="publishTitle">Drop something on the shelf</h2>
-      <p class="modal-sub" id="publishSub">Add a file, a short pitch, and pick a shelf.</p>
     </header>
 
     <form id="publishForm" class="form" autocomplete="off" novalidate>
@@ -222,13 +207,7 @@
             <option value="yours">Yours</option>
           </select>
         </label>
-        <label class="field field-emoji">
-          <span>Emoji</span>
-          <input type="text" name="emoji" maxlength="4" placeholder="⚡">
-        </label>
       </div>
-
-      <p class="field-hint" id="categoryHint"></p>
 
       <label class="field">
         <span>Short pitch * <small>(140 characters)</small></span>
@@ -263,7 +242,7 @@
                  accept=".zip,.dll,.pak,.jar,.apk,.exe,.7z,.rar,.unitypackage,.bundle,application/zip,application/vnd.android.package-archive">
           <span class="drop-inner">
             <strong id="dropLabel">Drop your file here or click to browse</strong>
-            <small id="dropHint">.zip, .dll, .pak, .jar, .apk — 800 MB max</small>
+            <small id="dropHint">.zip, .dll, .pak, .jar, .apk · 800 MB max</small>
           </span>
         </span>
       </label>
@@ -275,7 +254,6 @@
         <button type="button" class="btn btn-ghost" data-close>Cancel</button>
         <button type="submit" class="btn btn-primary" id="submitMod">Publish</button>
       </div>
-      <p class="form-note" id="formNote"></p>
     </form>
   </dialog>
 
@@ -288,7 +266,6 @@
     <header class="modal-head">
       <p class="eyebrow">Admin</p>
       <h2 id="adminTitle">Site control</h2>
-      <p class="modal-sub">Edit footer links, remove releases, and ban accounts.</p>
     </header>
 
     <div class="admin-body">
@@ -302,7 +279,7 @@
           <button type="button" class="btn btn-primary btn-sm" id="saveFooterLinks">Save links</button>
           <button type="button" class="btn btn-ghost btn-sm" id="resetFooterLinks">Reset to default</button>
         </div>
-        <p class="admin-note" id="footerLinkNote">URL starting with # scrolls the page. Use <code>discord</code> for the server invite.</p>
+        <p class="admin-note" id="footerLinkNote"># = anchor · <code>discord</code> = invite</p>
       </section>
 
       <section class="admin-section">
@@ -322,7 +299,6 @@
           <button type="submit" class="btn btn-primary btn-sm">Ban</button>
         </form>
         <div class="admin-list" id="banList"></div>
-        <p class="admin-note">Banned accounts keep browsing, but cannot upload or download. The bot must enforce the same list server-side.</p>
       </section>
     </div>
   </dialog>
@@ -334,7 +310,6 @@
     <div class="modal-head">
       <p class="eyebrow">Access</p>
       <h2 id="authTitle">Sign in</h2>
-      <p class="modal-sub">Uploads and downloads are tied to the Discord server.</p>
     </div>
     <div id="authBody"></div>
   </dialog>

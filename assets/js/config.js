@@ -55,8 +55,7 @@ window.ULTRALINK_CONFIG = {
       emoji: "⚡",
       accent: "#ff2d87",
       adminOnly: true,
-      dailyLimit: 0,
-      blurb: "Hand-picked game mods from Ultralink44 and the server admins."
+      dailyLimit: 0
     },
     {
       id: "tools",
@@ -64,8 +63,7 @@ window.ULTRALINK_CONFIG = {
       emoji: "🛠",
       accent: "#c24bff",
       adminOnly: true,
-      dailyLimit: 0,
-      blurb: "Utilities that make modding, recording and debugging less painful."
+      dailyLimit: 0
     },
     {
       id: "yours",
@@ -76,8 +74,7 @@ window.ULTRALINK_CONFIG = {
       dailyLimit: 1,
       // "separate" keeps community uploads in their own section, away from
       // the curated Mods & Tools catalog. They never mix.
-      separate: true,
-      blurb: "Community shelf. Anyone with Discord can drop one upload per day."
+      separate: true
     }
   ],
 

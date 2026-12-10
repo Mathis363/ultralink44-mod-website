@@ -10,7 +10,7 @@
 
   const CATEGORIES = Array.isArray(CFG.categories) && CFG.categories.length
     ? CFG.categories
-    : [{ id: "mods", label: "Mods", emoji: "⚡", accent: "#ff2d87", adminOnly: true, dailyLimit: 0, blurb: "" }];
+    : [{ id: "mods", label: "Mods", emoji: "⚡", accent: "#ff2d87", adminOnly: true, dailyLimit: 0 }];
 
   // "separate" shelves live in their own section, away from the curated catalog.
   const SHELF_CATEGORIES = CATEGORIES.filter(function (cat) { return !cat.separate; });
@@ -87,9 +87,15 @@
     return CATEGORIES.filter(function (c) { return c.id === id; })[0] || null;
   }
 
-  function emojiOf(mod) {
-    if (mod && mod.emoji) return String(mod.emoji).slice(0, 4);
-    return categoryOf(mod).emoji || String((mod && mod.name) || "?").charAt(0).toUpperCase();
+  function fileExt(mod) {
+    const name = mod && mod.file && mod.file.name ? String(mod.file.name) : "";
+    const match = /\.([a-z0-9]{1,7})$/i.exec(name);
+    if (match) return "." + match[1].toUpperCase();
+    const cat = categoryOf(mod);
+    if (cat.id === "tools") return ".TOOL";
+    if (cat.id === "assets") return ".ASSET";
+    if (cat.id === "yours") return ".USER";
+    return ".MOD";
   }
 
   function modLink(id) {
@@ -208,7 +214,7 @@
       '<div class="cover" data-cat="' + esc(cat.id) + '">' +
         (mod.cover ? '<img class="cover-img" src="' + esc(mod.cover) + '" alt="" loading="lazy">' : "") +
         '<span class="sticker" data-cat="' + esc(cat.id) + '">' + esc(cat.label) + "</span>" +
-        '<span class="cover-emoji" aria-hidden="true">' + esc(emojiOf(mod)) + "</span>" +
+        '<span class="cover-ext" aria-hidden="true">' + esc(fileExt(mod)) + "</span>" +
         (mod.game ? '<span class="cover-game">' + esc(mod.game) + "</span>" : "") +
       "</div>"
     );
@@ -307,17 +313,6 @@
     }).join("");
   }
 
-  function renderBlurb() {
-    const host = $("#catBlurb");
-    if (!host) return;
-    if (state.category === "all") {
-      host.textContent = "Admin-picked mods and tools — newest first. Community uploads live in Yours, below.";
-      return;
-    }
-    const cat = categoryById(state.category);
-    host.textContent = cat ? cat.blurb : "";
-  }
-
   function renderFilters() {
     const host = $("#gameFilters");
     if (!host) return;
@@ -355,7 +350,6 @@
         '<div class="featured-empty">' +
           '<span aria-hidden="true">✦</span>' +
           "<h2>The shelf is empty</h2>" +
-          "<p>Sign in and drop the first release.</p>" +
         "</div>";
       return;
     }
@@ -366,7 +360,7 @@
       '<div class="featured-cover" data-cat="' + esc(cat.id) + '">' +
         (latest.cover ? '<img class="cover-img" src="' + esc(latest.cover) + '" alt="" loading="lazy">' : "") +
         '<span class="sticker" data-cat="' + esc(cat.id) + '">' + esc(cat.label) + "</span>" +
-        '<span class="cover-emoji" aria-hidden="true">' + esc(emojiOf(latest)) + "</span>" +
+        '<span class="cover-ext" aria-hidden="true">' + esc(fileExt(latest)) + "</span>" +
       "</div>" +
       '<div class="featured-body">' +
         '<div class="featured-meta">' +
@@ -388,7 +382,7 @@
     if (count) {
       count.textContent = state.loading
         ? "Loading…"
-        : fmtNum(list.length) + (list.length === 1 ? " community upload" : " community uploads");
+        : fmtNum(list.length) + (list.length === 1 ? " upload" : " uploads");
     }
     host.setAttribute("aria-busy", state.loading ? "true" : "false");
     if (state.loading) {
@@ -403,7 +397,6 @@
     if (!grid) return;
 
     renderTabs();
-    renderBlurb();
     renderFilters();
     renderFeatured();
 
@@ -434,13 +427,13 @@
       empty.hidden = false;
       if (state.error) {
         $("#emptyTitle").textContent = "Catalog unavailable";
-        $("#emptyText").textContent = "Could not load data/mods.json. Locally, run a tiny server (python -m http.server) instead of opening the file directly.";
+        $("#emptyText").textContent = "Could not load data/mods.json.";
       } else if (state.mods.length) {
         $("#emptyTitle").textContent = "No match on this shelf";
-        $("#emptyText").textContent = "Try another keyword, another game, or reset the filters.";
+        $("#emptyText").textContent = "Try another keyword or reset the filters.";
       } else {
         $("#emptyTitle").textContent = "This shelf is empty";
-        $("#emptyText").textContent = "Sign in and drop the first release.";
+        $("#emptyText").textContent = "Drop the first release.";
       }
     } else {
       empty.hidden = true;
@@ -541,18 +534,13 @@
     if (title) title.textContent = "Sign in";
 
     if (me) {
-      const limit = limitStatus(categoryById("yours"));
       body.innerHTML =
         (reason ? '<p class="auth-reason">' + esc(reason) + "</p>" : "") +
         '<div class="auth-card">' +
           '<span class="avatar avatar-lg">' + (me.avatar ? '<img src="' + esc(me.avatar) + '" alt="">' : esc(initials(me.globalName || me.username))) + "</span>" +
           "<div><strong>" + esc(me.globalName || me.username || "Account") + "</strong>" +
-          "<small>" + (me.demo ? "Local test session" : "Verified Discord account") + "</small></div>" +
+          "<small>" + (me.demo ? "Local session" : "Discord") + "</small></div>" +
         "</div>" +
-        '<p class="auth-note">' + (isAdmin()
-          ? "You are an admin: you can post to Mods, Tools and Yours."
-          : "You can post to Yours. One upload per day." +
-            (limit && !limit.exempt ? " Used today: " + limit.used + "/" + limit.limit + "." : "")) + "</p>" +
         '<div class="auth-actions">' +
           '<button type="button" class="btn btn-ink" data-open-publish>Upload a file</button>' +
           '<button type="button" class="btn btn-outline" id="authLogout">Sign out</button>' +
@@ -564,19 +552,16 @@
     if (API.isConfigured()) {
       body.innerHTML =
         (reason ? '<p class="auth-reason">' + esc(reason) + "</p>" : "") +
-        '<p class="auth-note">You will be sent to Discord. The server bot checks that you are a member before sending you back here.</p>' +
-        '<div class="auth-actions"><button type="button" class="btn btn-ink" id="discordLogin">Continue with Discord</button></div>' +
-        '<p class="auth-fine">No password on this site — everything goes through Discord.</p>';
+        '<div class="auth-actions"><button type="button" class="btn btn-ink" id="discordLogin">Continue with Discord</button></div>';
     } else {
       body.innerHTML =
         (reason ? '<p class="auth-reason">' + esc(reason) + "</p>" : "") +
-        '<div class="notice"><strong>The Discord bot is coming.</strong><p>Real sign-in and protected downloads switch on as soon as the server bot is online. For now you can test the site in local mode.</p></div>' +
+        '<p class="auth-fine">Bot offline. Local test mode.</p>' +
         '<div class="auth-actions">' +
           '<button type="button" class="btn btn-ink" id="localLoginMember">Continue as member</button>' +
           '<button type="button" class="btn btn-outline" id="localLoginAdmin">Test as admin</button>' +
           (CFG.discordInvite ? '<button type="button" class="btn btn-outline" id="joinDiscord">Join the Discord</button>' : "") +
-        "</div>" +
-        '<p class="auth-fine">Local mode does not verify your Discord account: your uploads stay in this browser. Members can post to Yours (one a day); admins can post anywhere.</p>';
+        "</div>";
     }
     openDialog($("#authDialog"));
   }
@@ -599,7 +584,7 @@
       '<div class="detail-cover" data-cat="' + esc(cat.id) + '">' +
         (mod.cover ? '<img class="cover-img" src="' + esc(mod.cover) + '" alt="">' : "") +
         '<span class="sticker" data-cat="' + esc(cat.id) + '">' + esc(cat.label) + "</span>" +
-        '<span class="detail-emoji" aria-hidden="true">' + esc(emojiOf(mod)) + "</span>" +
+        '<span class="detail-ext" aria-hidden="true">' + esc(fileExt(mod)) + "</span>" +
       "</div>" +
       '<div class="detail-body">' +
         '<div class="detail-head">' +
@@ -616,7 +601,6 @@
           '<button type="button" class="btn btn-outline" data-action="copy">Copy link</button>' +
           (canManage(mod) ? '<button type="button" class="btn btn-outline" data-action="delete">Delete</button>' : "") +
         "</div>" +
-        (mod.sample ? '<p class="detail-warning">Sample entry shipped with the site — no file attached yet. Replace it with a real release in <code>data/mods.json</code> or upload through the bot.</p>' : "") +
         (desc ? '<div class="detail-section"><h3>About</h3>' + desc + "</div>" : "") +
         (install.length ? '<div class="detail-section"><h3>Install</h3><ol class="install-steps">' +
           install.map(function (step) { return "<li>" + esc(step) + "</li>"; }).join("") + "</ol></div>" : "") +
@@ -662,7 +646,7 @@
       return;
     }
     if (isBannedUser()) {
-      toast("This account is banned: uploads and downloads are locked.", "error");
+      toast("Banned: uploads and downloads locked.", "error");
       return;
     }
 
@@ -682,36 +666,18 @@
       select.value = preferred;
     }
 
-    const note = $("#formNote");
-    if (note) {
-      note.textContent = API.isConfigured()
-        ? "Your file is sent to the Discord bot and published for everyone."
-        : "Local mode: this upload is saved in this browser only. It goes public when the bot is connected.";
-    }
-
     syncCategoryUI();
     openDialog($("#publishDialog"));
   }
 
   function syncCategoryUI() {
     const select = $("#categorySelect");
-    const hint = $("#categoryHint");
     const limitNote = $("#limitNotice");
     const submit = $("#submitMod");
     if (!select) return;
 
     const cat = categoryById(select.value) || CATEGORIES[0];
     const status = limitStatus(cat);
-
-    if (hint) {
-      if (cat.adminOnly) {
-        hint.textContent = "Admins only. This shelf is curated by ultralink44 and the server team.";
-      } else if (status && status.exempt) {
-        hint.textContent = "Community shelf. Admins can post here without the daily limit.";
-      } else {
-        hint.textContent = "Community shelf. Anyone with Discord can post one file per day.";
-      }
-    }
 
     if (limitNote) {
       if (status && status.reached) {
@@ -737,7 +703,7 @@
     const label = $("#dropLabel");
     const hint = $("#dropHint");
     if (label) label.textContent = "Drop your file here or click to browse";
-    if (hint) hint.textContent = ".zip, .dll, .pak, .jar, .apk — 800 MB max";
+    if (hint) hint.textContent = ".zip, .dll, .pak, .jar, .apk · 800 MB max";
     const error = $("#formError");
     if (error) { error.hidden = true; error.textContent = ""; }
     const limitNote = $("#limitNotice");
@@ -801,12 +767,12 @@
         payload.append("tags", JSON.stringify(tags));
         payload.append("install", JSON.stringify(install));
         payload.append("screenshots", JSON.stringify(screenshots));
-        payload.append("emoji", String(data.get("emoji") || ""));
+        payload.append("emoji", "");
         payload.append("accent", accent);
         payload.append("file", file, file.name);
         await API.createMod(payload);
         if (state.me) state.me.uploadsToday = uploadsToday() + 1;
-        toast("Published. It is live for everyone.", "success");
+        toast("Published.", "success");
       } else {
         const now = new Date().toISOString();
         const mod = {
@@ -834,7 +800,7 @@
         const saved = await Store.addMod(mod, file);
         if (!saved) throw new Error("Local storage is full or unavailable.");
         Store.recordUpload(state.me.id);
-        toast("Saved locally. Only this browser can see it for now.", "info");
+        toast("Saved locally.", "info");
       }
 
       closeDialog($("#publishDialog"));
@@ -868,12 +834,12 @@
     if (!mod) return;
 
     if (isBannedUser()) {
-      toast("This account is banned: downloads are locked.", "error");
+      toast("Banned: downloads locked.", "error");
       return;
     }
 
     if (mod.sample) {
-      toast("Sample entry: replace it with a real release in data/mods.json.", "info");
+      toast("Sample file missing.", "info");
       return;
     }
 
@@ -905,7 +871,7 @@
       }
     }
 
-    if (!url) { toast("No file is attached to this release yet.", "error"); return; }
+    if (!url) { toast("No file attached yet.", "error"); return; }
     window.open(url, "_blank", "noopener");
     bumpDownload(mod);
     toast("Download started.", "success");
@@ -975,15 +941,15 @@
           '<input type="text" data-link-url value="' + esc(link.url || "") + '" placeholder="#catalog or https://…" aria-label="Link URL">' +
           '<button type="button" class="admin-x" data-remove-link="' + index + '" aria-label="Remove link">×</button>' +
         "</div>";
-      }).join("") || '<p class="admin-note">No footer links yet — add one.</p>';
+      }).join("") || '<p class="admin-note">No links.</p>';
     }
 
     const modList = $("#adminModList");
     if (modList) {
       if (state.loading) {
-        modList.innerHTML = '<p class="admin-note">Loading releases…</p>';
+        modList.innerHTML = '<p class="admin-note">Loading…</p>';
       } else if (!state.mods.length) {
-        modList.innerHTML = '<p class="admin-note">No releases on the site yet.</p>';
+        modList.innerHTML = '<p class="admin-note">No releases.</p>';
       } else {
         modList.innerHTML = state.mods.map(function (mod) {
           const cat = categoryOf(mod);
@@ -1012,7 +978,7 @@
               '<button type="button" class="btn btn-ghost btn-sm" data-unban="' + index + '">Unban</button>' +
             "</div>";
           }).join("")
-        : '<p class="admin-note">Nobody is banned.</p>';
+        : '<p class="admin-note">No bans.</p>';
     }
   }
 
@@ -1119,8 +1085,8 @@
       });
     }
 
-    const grid = $("#grid");
-    if (grid) {
+    const grids = [$("#grid"), $("#yoursGrid")].filter(Boolean);
+    grids.forEach(function (grid) {
       grid.addEventListener("click", function (event) {
         const drop = event.target.closest("[data-drop]");
         if (drop) {
@@ -1145,7 +1111,7 @@
         event.preventDefault();
         openPublish(drop.getAttribute("data-drop"));
       });
-    }
+    });
 
     const featured = $("#featured");
     if (featured) {
@@ -1276,7 +1242,7 @@
         state.me = API.user();
         renderUser();
         closeDialog($("#authDialog"));
-        toast("Local member session on. You can post to Yours.", "info");
+        toast("Signed in. Local member.", "info");
         return;
       }
       if (target.closest("#localLoginAdmin")) {
@@ -1284,7 +1250,7 @@
         state.me = API.user();
         renderUser();
         closeDialog($("#authDialog"));
-        toast("Local admin session on. You can post anywhere.", "info");
+        toast("Signed in. Local admin.", "info");
         return;
       }
       if (target.closest("#discordLogin")) {
@@ -1418,7 +1384,7 @@
     const hint = $("#dropHint");
     if (!file) {
       if (label) label.textContent = "Drop your file here or click to browse";
-      if (hint) hint.textContent = ".zip, .dll, .pak, .jar, .apk — 800 MB max";
+      if (hint) hint.textContent = ".zip, .dll, .pak, .jar, .apk · 800 MB max";
       return;
     }
     if (label) label.textContent = file.name;
@@ -1430,7 +1396,7 @@
       window.open(CFG.discordInvite, "_blank", "noopener");
       return;
     }
-    toast("Discord invite is not configured yet (assets/js/config.js).", "info");
+    toast("Discord invite not set.", "info");
   }
 
   async function copyLink(mod) {
@@ -1451,9 +1417,6 @@
   }
 
   async function boot() {
-    const year = $("#year");
-    if (year) year.textContent = String(new Date().getFullYear());
-
     bind();
     renderFooter();
     render();
