@@ -950,10 +950,11 @@ const server = http.createServer(async function (req, res) {
         return;
       }
 
-      const assembled = path.join(dir, "payload");
+      // Append the parts into the first part instead of copying everything
+      // again, keeping peak disk use at the file size (important on Render).
+      const assembled = parts[0];
       try {
-        await fsp.writeFile(assembled, Buffer.alloc(0));
-        for (let i = 0; i < parts.length; i += 1) {
+        for (let i = 1; i < parts.length; i += 1) {
           await pipeline(fs.createReadStream(parts[i]), fs.createWriteStream(assembled, { flags: "a" }));
         }
       } catch (err) {
