@@ -1454,6 +1454,7 @@ main { overflow: clip; }
 
 .field input[type="text"],
 .field input[type="search"],
+.field input[type="password"],
 .field textarea,
 .field select {
   width: 100%;
@@ -1550,6 +1551,16 @@ main { overflow: clip; }
 }
 
 .auth-fine { color: var(--muted-2); font-family: var(--font-mono); font-size: 0.58rem; line-height: 1.55; }
+
+.auth-key {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.auth-key .btn { align-self: flex-start; }
 
 .auth-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 

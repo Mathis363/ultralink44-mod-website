@@ -1,5 +1,9 @@
 # API contract — Ultralink44 Discord bot
 
+> The bundled [`server/`](../server/README.md) already implements this
+> contract on Render (uploads, owner key, optional Discord OAuth). This page
+> documents the wire format, not a separate service.
+
 This document describes exactly what the site expects from the bot. If the bot follows this contract, you only need to fill in its URL in `assets/js/config.js` (`apiBase`) to turn on Discord sign-in, publishing and protected downloads.
 
 ---

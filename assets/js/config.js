@@ -13,12 +13,10 @@ window.ULTRALINK_CONFIG = {
   discordInvite: "https://discord.gg/wWSQhdyGrB",
 
   // ------------------------------------------------------------------
-  // URL of the Discord bot (Cloudflare Worker, VPS, etc.).
-  // Leave empty for "local mode": everything works except real Discord
-  // sign-in and protected downloads.
-  // Example: "https://ultralink-bot.your-account.workers.dev"
+  // URL of the shelf API (Render). Leave empty for "local mode".
+  // Deploy it with render.yaml — see server/README.md.
   // ------------------------------------------------------------------
-  apiBase: "",
+  apiBase: "https://ultralink44-shelf.onrender.com",
 
   // Public catalog file (static).
   dataUrl: "data/mods.json",

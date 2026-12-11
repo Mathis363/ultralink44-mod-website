@@ -1,0 +1,14 @@
+{
+  "name": "ultralink44-shelf",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shelf API for the Ultralink44 mod website (community uploads on GitHub release assets).",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "check": "node --check server/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

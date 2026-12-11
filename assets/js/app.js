@@ -131,10 +131,14 @@
   }
 
   function canManage(mod) {
-    if (!state.me) return false;
-    if (isAdmin()) return true;
-    if (mod.local) return true;
-    return Boolean(mod.authorId && mod.authorId === state.me.id);
+    if (state.me) {
+      if (isAdmin()) return true;
+      if (mod.local) return true;
+      if (mod.authorId && mod.authorId === state.me.id) return true;
+    }
+    // Guests keep a local delete token for the posts they uploaded.
+    if (!API.isConfigured() || !mod || !mod.id) return false;
+    return API.ownsUpload ? API.ownsUpload(mod.id) : false;
   }
 
   function uploadsToday() {
@@ -557,7 +561,16 @@
     if (API.isConfigured()) {
       body.innerHTML =
         (reason ? '<p class="auth-reason">' + esc(reason) + "</p>" : "") +
-        '<div class="auth-actions"><button type="button" class="btn btn-ink" id="discordLogin">Continue with Discord</button></div>';
+        '<p class="auth-fine">Community uploads are open. Sign in to manage the shelves:'
+        + (API.hasDiscordAuth() ? " Discord or an owner key." : " paste the owner key.") + "</p>" +
+        (API.hasDiscordAuth() ? '<div class="auth-actions"><button type="button" class="btn btn-ink" id="discordLogin">Continue with Discord</button></div>' : "") +
+        '<form class="auth-key" id="ownerKeyForm">' +
+          '<div class="field"><span>Owner key</span>' +
+            '<input type="password" id="ownerKeyInput" name="key" autocomplete="current-password" placeholder="Owner key">' +
+          "</div>" +
+          '<button type="submit" class="btn btn-outline">Unlock owner tools</button>' +
+          '<p class="auth-fine" id="ownerKeyError" hidden></p>' +
+        "</form>";
     } else {
       body.innerHTML =
         (reason ? '<p class="auth-reason">' + esc(reason) + "</p>" : "") +
@@ -645,7 +658,8 @@
   }
 
   function openPublish(preset) {
-    if (!state.me) {
+    const guestOk = API.isConfigured() && API.canUploadAsGuest();
+    if (!state.me && !guestOk) {
       openAuth("Sign in to upload a file.");
       return;
     }
@@ -690,6 +704,9 @@
       } else if (status && !status.exempt && status.limit > 1) {
         limitNote.hidden = false;
         limitNote.textContent = status.remaining + " of " + status.limit + " uploads left today.";
+      } else if (status && !status.exempt && !state.me) {
+        limitNote.hidden = false;
+        limitNote.textContent = "One upload per day. The limit is checked by the shelf.";
       } else {
         limitNote.hidden = true;
         limitNote.textContent = "";
@@ -774,10 +791,15 @@
         payload.append("emoji", "");
         payload.append("accent", accent);
         payload.append("file", file, file.name);
-        await API.createMod(payload);
+        await API.createMod(payload, function (sent, total) {
+          if (!submit) return;
+          const pct = total ? Math.min(100, Math.round((sent / total) * 100)) : 0;
+          submit.textContent = pct < 100 ? "Uploading " + pct + "%" : "Publishing…";
+        });
         if (state.me) state.me.uploadsToday = uploadsToday() + 1;
         toast("Published.", "success");
       } else {
+        if (!state.me) throw new Error("Sign in to upload here.");
         const now = new Date().toISOString();
         const mod = {
           id: "local-" + Date.now().toString(36),
@@ -857,7 +879,10 @@
       return;
     }
 
-    if (API.isConfigured() && CFG.requireDiscordForDownload && !state.me) {
+    // Community files live on public GitHub assets, so anyone can download
+    // them. Only ask for sign-in when the file is not a direct link.
+    const direct = mod.file && /^https?:\/\//i.test(String(mod.file.url || ""));
+    if (!direct && API.isConfigured() && CFG.requireDiscordForDownload && !state.me) {
       openAuth("Sign in with Discord to download this file.");
       return;
     }
@@ -1144,6 +1169,33 @@
         else if (type === "delete") removeMod(mod);
       });
     }
+
+    document.addEventListener("submit", async function (event) {
+      const form = event.target;
+      if (!form || form.id !== "ownerKeyForm") return;
+      event.preventDefault();
+      const input = document.getElementById("ownerKeyInput");
+      const errorBox = document.getElementById("ownerKeyError");
+      const button = form.querySelector('button[type="submit"]');
+      if (errorBox) { errorBox.hidden = true; errorBox.textContent = ""; }
+      if (button) { button.disabled = true; button.textContent = "Checking…"; }
+      try {
+        const me = await API.loginOwnerKey(input ? input.value : "");
+        state.me = me;
+        renderUser();
+        render();
+        renderAdmin();
+        closeDialog($("#authDialog"));
+        toast("Owner tools unlocked.", "success");
+      } catch (err) {
+        if (errorBox) {
+          errorBox.hidden = false;
+          errorBox.textContent = err && err.message ? err.message : "That key did not work.";
+        }
+      } finally {
+        if (button) { button.disabled = false; button.textContent = "Unlock owner tools"; }
+      }
+    });
 
     document.addEventListener("click", function (event) {
       const target = event.target;

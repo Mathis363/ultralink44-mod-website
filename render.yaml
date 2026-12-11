@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: ultralink44-shelf
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: npm install
+    startCommand: node server/server.js
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      # GitHub token with `repo` scope on Mathis363/ultralink44-shelf.
+      # Paste it in the Render dashboard after the first deploy.
+      - key: GITHUB_TOKEN
+        sync: false
+      # Signing key for sessions and guest delete tokens. Render generates it
+      # once and keeps it, so tokens survive restarts.
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: SITE_ORIGIN
+        value: https://mathis363.github.io
+      - key: OWNER_IDS
+        value: "1363298175024234667"
+      - key: OWNER_NAME
+        value: ultralink44
+      # Optional shared key that unlocks owner tools without Discord OAuth.
+      # Set it to a long random string, then enter the same key on the site.
+      - key: OWNER_KEY
+        sync: false
+      # Everyone can upload to Yours. Set to 0 to require Discord sign-in.
+      - key: OPEN_UPLOADS
+        value: "1"

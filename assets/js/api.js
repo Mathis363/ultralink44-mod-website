@@ -9,10 +9,14 @@ window.API = (function () {
   const BASE = String(CFG.apiBase || "").replace(/\/+$/, "");
   const TOKEN_KEY = "ultralink.token";
   const DEMO_KEY = "ultralink.demoSession";
+  const OWNER_KEY_STORE = "ultralink.ownerKey";
 
   let token = readToken();
   let user = null;
   let demo = readDemo();
+  let openUploads = false;
+  let discordAuth = false;
+  let ownerKey = readOwnerKey();
 
   function readToken() {
     try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (err) { return ""; }
@@ -29,6 +33,16 @@ window.API = (function () {
       const raw = localStorage.getItem(DEMO_KEY);
       return raw ? JSON.parse(raw) : null;
     } catch (err) { return null; }
+  }
+  function readOwnerKey() {
+    try { return localStorage.getItem(OWNER_KEY_STORE) || ""; } catch (err) { return ""; }
+  }
+  function writeOwnerKey(value) {
+    ownerKey = value || "";
+    try {
+      if (ownerKey) localStorage.setItem(OWNER_KEY_STORE, ownerKey);
+      else localStorage.removeItem(OWNER_KEY_STORE);
+    } catch (err) { /* storage unavailable */ }
   }
   function writeDemo(value) {
     demo = value || null;
@@ -77,6 +91,7 @@ window.API = (function () {
   async function request(path, options) {
     const opts = Object.assign({ headers: {} }, options || {});
     if (token) opts.headers.Authorization = "Bearer " + token;
+    if (ownerKey) opts.headers["X-Owner-Key"] = ownerKey;
     if (opts.body && !(opts.body instanceof FormData)) {
       opts.headers["Content-Type"] = "application/json";
     }
@@ -125,13 +140,21 @@ window.API = (function () {
       return currentUser();
     }
 
-    if (token) {
+    if (token || ownerKey) {
       try {
         const data = await request("/api/me");
         user = data && data.user ? data.user : null;
-        if (!user) writeToken("");
+        if (!user) {
+          writeToken("");
+          writeOwnerKey("");
+        } else if (user.ownerKey) {
+          writeToken("");
+        }
       } catch (err) {
-        if (err.status === 401 || err.status === 403) writeToken("");
+        if (err.status === 401 || err.status === 403) {
+          writeToken("");
+          writeOwnerKey("");
+        }
       }
     }
     return currentUser();
@@ -163,26 +186,163 @@ window.API = (function () {
 
   function logout() {
     writeToken("");
+    writeOwnerKey("");
     writeDemo(null);
     user = null;
   }
 
-  /* ---------- mods ---------- */
-
-  async function listMods() {
-    if (!BASE) {
-      const res = await fetch(CFG.dataUrl || "data/mods.json", { cache: "no-cache" });
-      if (!res.ok) throw new Error("Catalog unavailable (" + res.status + ")");
-      const data = await res.json();
-      return Array.isArray(data) ? data : (data.mods || []);
+  // The owner can unlock Mods, Tools and delete rights with a shared key set on
+  // the shelf server. It is stored in this browser only.
+  async function loginOwnerKey(value) {
+    const key = String(value || "").trim();
+    if (!key) throw new Error("Enter your owner key.");
+    const previous = ownerKey;
+    writeOwnerKey(key);
+    try {
+      const data = await request("/api/me");
+      if (!data || !data.user || !data.user.ownerKey) {
+        throw new Error("That key did not work.");
+      }
+      user = data.user;
+      return user;
+    } catch (err) {
+      writeOwnerKey(previous);
+      if (err && err.message === "Request failed (401)") {
+        throw new Error("That key did not work.");
+      }
+      throw err;
     }
-    const data = await request("/api/mods");
-    return (data && data.mods) || [];
   }
 
-  async function createMod(formData) {
-    const data = await request("/api/mods", { method: "POST", body: formData });
-    return data && data.mod ? data.mod : data;
+  /* ---------- mods ---------- */
+
+  async function staticMods() {
+    try {
+      const res = await fetch(CFG.dataUrl || "data/mods.json", { cache: "no-cache" });
+      if (!res.ok) return [];
+      const data = await res.json();
+      return Array.isArray(data) ? data : (data.mods || []);
+    } catch (err) {
+      return [];
+    }
+  }
+
+  async function listMods() {
+    const catalog = await staticMods();
+    if (!BASE) return catalog;
+
+    // The static catalog lives on GitHub Pages; community uploads live on the
+    // shelf API. Merge them, with the API entry winning on the same id.
+    let shelf = [];
+    try {
+      const data = await request("/api/mods");
+      shelf = (data && data.mods) || [];
+      openUploads = Boolean(data && data.open);
+      discordAuth = Boolean(data && data.discordAuth);
+    } catch (err) {
+      // Keep the catalog visible while the shelf is waking up or offline.
+      err.catalogOnly = true;
+      if (!catalog.length) throw err;
+    }
+    const byId = new Map();
+    catalog.forEach(function (mod) { if (mod && mod.id) byId.set(mod.id, mod); });
+    shelf.forEach(function (mod) { if (mod && mod.id) byId.set(mod.id, mod); });
+    return Array.from(byId.values());
+  }
+
+  // Uploads go through the shelf API in chunks, so large APKs survive
+  // Render's proxy and can be stored as a release asset on GitHub.
+  async function createMod(formData, onProgress) {
+    const file = formData.get("file");
+    if (!file || typeof file.size !== "number") {
+      throw new Error("Choose a file to upload.");
+    }
+    const meta = {
+      category: formData.get("category") || "yours",
+      name: formData.get("name") || "",
+      game: formData.get("game") || "",
+      version: formData.get("version") || "",
+      summary: formData.get("summary") || "",
+      description: formData.get("description") || "",
+      tags: parseField(formData.get("tags")),
+      install: parseField(formData.get("install")),
+      screenshots: parseField(formData.get("screenshots")),
+      file: { name: file.name, size: file.size }
+    };
+
+    const start = await request("/api/mods", { method: "POST", body: JSON.stringify(meta) });
+    const id = start && start.id;
+    if (!id) throw new Error("The shelf did not accept the upload.");
+    const uploadToken = start.token || "";
+    const chunkSize = Number(start.chunkSize) || 8 * 1024 * 1024;
+    const total = Math.max(1, Math.ceil(file.size / chunkSize));
+
+    let sent = 0;
+    for (let index = 0; index < total; index += 1) {
+      const begin = index * chunkSize;
+      const end = Math.min(begin + chunkSize, file.size);
+      const blob = file.slice(begin, end);
+      const headers = { "Content-Type": "application/octet-stream" };
+      if (token) headers.Authorization = "Bearer " + token;
+      if (uploadToken) headers["X-Upload-Token"] = uploadToken;
+      const res = await fetch(BASE + "/api/mods/" + encodeURIComponent(id) + "/chunk/" + index, {
+        method: "PUT",
+        headers: headers,
+        body: blob
+      });
+      if (!res.ok) {
+        const text = await res.text();
+        let message = "Upload failed (" + res.status + ")";
+        try { message = JSON.parse(text).error || message; } catch (err) { /* keep default */ }
+        throw new Error(message);
+      }
+      sent = end;
+      if (typeof onProgress === "function") onProgress(sent, file.size);
+    }
+
+    const requestHeaders = {};
+    if (uploadToken) requestHeaders["X-Upload-Token"] = uploadToken;
+    const done = await request("/api/mods/" + encodeURIComponent(id) + "/finish", {
+      method: "POST",
+      headers: requestHeaders
+    });
+    if (uploadToken) rememberDeleteToken(id, uploadToken);
+    return done && done.mod ? done.mod : done;
+  }
+
+  // Guest uploads cannot sign back in, so the API hands out a one-time token
+  // that lets this browser delete its own post later. It stays local.
+  const DELETE_KEY = "ultralink.deleteTokens";
+  function readDeleteTokens() {
+    try {
+      const raw = localStorage.getItem(DELETE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (err) { return {}; }
+  }
+  function rememberDeleteToken(id, value) {
+    try {
+      const map = readDeleteTokens();
+      map[id] = value;
+      localStorage.setItem(DELETE_KEY, JSON.stringify(map));
+    } catch (err) { /* storage unavailable */ }
+  }
+  function forgetDeleteToken(id) {
+    try {
+      const map = readDeleteTokens();
+      delete map[id];
+      localStorage.setItem(DELETE_KEY, JSON.stringify(map));
+    } catch (err) { /* storage unavailable */ }
+  }
+
+  function parseField(value) {
+    if (Array.isArray(value)) return value;
+    if (!value) return [];
+    try {
+      const parsed = JSON.parse(value);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (err) {
+      return String(value).split(/[\n,]/).map(function (s) { return s.trim(); }).filter(Boolean);
+    }
   }
 
   async function updateMod(id, payload) {
@@ -194,7 +354,11 @@ window.API = (function () {
   }
 
   async function deleteMod(id) {
-    await request("/api/mods/" + encodeURIComponent(id), { method: "DELETE" });
+    const map = readDeleteTokens();
+    const headers = {};
+    if (map[id]) headers["X-Delete-Token"] = map[id];
+    await request("/api/mods/" + encodeURIComponent(id), { method: "DELETE", headers: headers });
+    forgetDeleteToken(id);
   }
 
   async function getDownloadUrl(id) {
@@ -213,8 +377,12 @@ window.API = (function () {
   return {
     isConfigured: isConfigured,
     isDemo: isDemo,
+    canUploadAsGuest: function () { return Boolean(BASE) && openUploads; },
+    hasDiscordAuth: function () { return Boolean(BASE) && discordAuth; },
+    ownsUpload: function (id) { return Boolean(id && readDeleteTokens()[id]); },
     init: init,
     login: login,
+    loginOwnerKey: loginOwnerKey,
     logout: logout,
     user: currentUser,
     listMods: listMods,

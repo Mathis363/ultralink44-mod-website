@@ -8,8 +8,8 @@ A small, curated shelf for **Ultralink44** mods, tools and community builds.
 - **Mods** and **Tools** are admin-only (creator + Discord server admins)
 - **Yours** is open to everyone: **one upload per day per account**
 - Built-in **admin panel**: edit footer links, remove anyone's release, ban accounts
-- Real sign-in and protected downloads → **Discord bot** (see [`docs/discord-bot.md`](docs/discord-bot.md))
-- Until the bot is online, the site runs in **local mode**: browsing, search, detail pages, and uploads stored in this browser (the owner is signed in automatically).
+- Community uploads and owner tools → **`server/` on Render** (see [`server/README.md`](server/README.md))
+- Without the API (`apiBase: ""`) the site runs in **local mode**: browsing, search, detail pages, and uploads stored in this browser (the owner is signed in automatically).
 
 ```
 ultralink44-mod-website/
@@ -20,11 +20,15 @@ ultralink44-mod-website/
 ├── assets/
 │   ├── css/style.css        → dark pink design
 │   └── js/
-│       ├── config.js        → THE config file (shelves, Discord, bot URL)
+│       ├── config.js        → THE config file (shelves, API URL, owner IDs)
 │       ├── store.js         → local storage (no-bot mode + daily upload log)
-│       ├── api.js           → bot calls + local fallback
+│       ├── api.js           → shelf API client + local fallback
 │       └── app.js           → rendering, search, uploads, dialogs
-└── docs/discord-bot.md      → API contract for the future bot
+├── server/                  → zero-dependency Node API (Render)
+│   ├── server.js
+│   └── README.md
+├── render.yaml              → Render blueprint
+└── docs/discord-bot.md      → API contract notes
 ```
 
 ---
@@ -80,7 +84,7 @@ Then open <http://localhost:8080>.
 
 3. Delete the sample entries (the ones with `"sample": true`) once you have real releases.
 
-> GitHub caps files at 100 MB, and the site accepts uploads up to **800 MB** (including `.apk`). For bigger mods or APKs use GitHub *releases* or the bot storage (R2, S3…).
+> GitHub caps files at 100 MB, and the site accepts uploads up to **800 MB** (including `.apk`). Bigger files go through the shelf API (GitHub release assets, 2 GB per asset) — see [`server/README.md`](server/README.md).
 
 ---
 
@@ -142,32 +146,48 @@ The site goes live at <https://mathis363.github.io/ultralink44-mod-website/> aft
 
 ---
 
-## 6. Connect the Discord bot (later)
+## 6. Connect the shelf API (Render)
 
-Everything is set in `assets/js/config.js`:
+The site itself is static. Community uploads and owner tools need the tiny
+Node server in [`server/`](server/README.md); it stores files as assets on the
+public `Mathis363/ultralink44-shelf` repo, so every visitor sees the same
+**Yours** shelf.
+
+1. Push this repository (the blueprint is `render.yaml` at the root).
+2. Open **<https://render.com/deploy?repo=https://github.com/Mathis363/ultralink44-mod-website>**
+   and approve it. The service is named `ultralink44-shelf`, which gives
+   `https://ultralink44-shelf.onrender.com`.
+3. In Render, set `GITHUB_TOKEN` (repo + releases access on
+   `Mathis363/ultralink44-shelf`) and optionally `OWNER_KEY`.
+
+Then in `assets/js/config.js`:
 
 ```js
 window.ULTRALINK_CONFIG = {
-  discordInvite: "https://discord.gg/your-invite",
-  apiBase: "https://ultralink-bot.your-account.workers.dev",
-  ownerDiscordIds: ["YOUR_DISCORD_ID"],
-  publisherRoleIds: ["PUBLISHER_ROLE_ID"],
-  requireDiscordForDownload: true,
+  apiBase: "https://ultralink44-shelf.onrender.com",
+  ownerDiscordIds: ["1363298175024234667"],
   …
 };
 ```
 
-As soon as `apiBase` is filled:
+With the API connected:
 
-| Before (local mode) | After (bot connected) |
+| Local mode (`apiBase: ""`) | Shelf connected |
 | --- | --- |
-| The owner is signed in automatically | Discord OAuth2 redirect + server membership check |
-| Downloads are open (sample files) | Downloads reserved for verified members |
-| Uploads stored in the browser | Uploads sent to the bot, visible to everyone |
+| Uploads stored in this browser | Uploads visible to everyone |
+| The owner is signed in automatically | Owner unlocks tools with the owner key (or Discord) |
+| Downloads open | Downloads open; the shelf link is public |
 
-The full contract (routes, JSON, OAuth, storage) is in [`docs/discord-bot.md`](docs/discord-bot.md).
+`OWNER_KEY` is the fast path: set it on Render, then use **Sign in → Owner
+key** once per browser. Mods, Tools, delete rights and the admin panel unlock.
+Discord OAuth is optional — set `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`,
+`DISCORD_TOKEN` and `GUILD_ID` to let members sign in and server admins delete
+any release. The full contract (routes, JSON, env vars) is in
+[`server/README.md`](server/README.md).
 
-> **Important**: a static site cannot keep a secret. The Discord `client_secret` and the bot token live **only** on the bot/server, never in `assets/js/`.
+> **Important**: a static site cannot keep a secret. The Discord
+> `client_secret`, `GITHUB_TOKEN`, `SESSION_SECRET` and `OWNER_KEY` live
+> **only** on Render, never in `assets/js/`.
 
 ---
 
