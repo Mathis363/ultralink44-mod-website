@@ -178,6 +178,29 @@
     state.loading = false;
     render();
     fillGameList();
+    // The free Render instance sleeps. When it wakes up, fill in the shelf
+    // without making the visitor reload the page.
+    if (API.isConfigured() && !API.shelfOnline()) retryShelf();
+  }
+
+  let shelfRetry = null;
+  function retryShelf() {
+    if (shelfRetry) return;
+    let tries = 0;
+    const tick = async function () {
+      shelfRetry = null;
+      tries += 1;
+      try {
+        const remote = await API.listMods();
+        state.mods = filterHidden((API.isConfigured() ? [] : Store.localMods()).concat(remote));
+        state.error = null;
+        render();
+        fillGameList();
+      } catch (err) {
+        if (tries < 3) shelfRetry = window.setTimeout(tick, tries === 1 ? 8000 : 20000);
+      }
+    };
+    shelfRetry = window.setTimeout(tick, 8000);
   }
 
   function filterHidden(list) {

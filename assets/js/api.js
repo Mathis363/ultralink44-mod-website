@@ -16,6 +16,7 @@ window.API = (function () {
   let demo = readDemo();
   let openUploads = false;
   let discordAuth = false;
+  let shelfOnline = false;
   let ownerKey = readOwnerKey();
 
   function readToken() {
@@ -239,8 +240,10 @@ window.API = (function () {
       shelf = (data && data.mods) || [];
       openUploads = Boolean(data && data.open);
       discordAuth = Boolean(data && data.discordAuth);
+      shelfOnline = true;
     } catch (err) {
       // Keep the catalog visible while the shelf is waking up or offline.
+      shelfOnline = false;
       err.catalogOnly = true;
       if (!catalog.length) throw err;
     }
@@ -379,6 +382,7 @@ window.API = (function () {
     isDemo: isDemo,
     canUploadAsGuest: function () { return Boolean(BASE) && openUploads; },
     hasDiscordAuth: function () { return Boolean(BASE) && discordAuth; },
+    shelfOnline: function () { return shelfOnline; },
     ownsUpload: function (id) { return Boolean(id && readDeleteTokens()[id]); },
     init: init,
     login: login,
